@@ -39,8 +39,15 @@
             padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px;
             outline: none; background-color: #ffffff; font-weight: 700; cursor: pointer; color: var(--charcoal);
         }
-        .filter-group input { cursor: text; min-width: 215px; }
+        .filter-group input { cursor: text; min-width: 190px; }
         .filter-group input:focus, .filter-group select:focus { border-color: var(--forest); box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.15); }
+
+        .combo-select {
+            background-color: #fef2f2 !important;
+            border: 1.5px solid #dc2626 !important;
+            color: #991b1b !important;
+            font-weight: 800 !important;
+        }
 
         .btn-action {
             background-color: #ffffff; color: var(--forest); border: 1.5px solid var(--forest); padding: 6px 13px;
@@ -112,6 +119,15 @@
             border-right: 2px solid var(--border) !important; cursor: pointer;
         }
         tbody tr:nth-child(even) .col-district { background-color: #f0ece0; }
+
+        .last-active-badge {
+            background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+            padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 800;
+        }
+        .last-active-stopped {
+            background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+            padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 800;
+        }
 
         /* Manual Remark Box */
         .rmk-wrap { display: flex; gap: 5px; align-items: center; }
@@ -260,6 +276,18 @@
                 <option value="medium">Medium Priority (10 to 49)</option>
                 <option value="basic">Basic Priority (1 to 9)</option>
             </select>
+            <select id="activeWindowFilter" class="combo-select" onchange="handleComboFilterChange()">
+                <option value="any">✅ Active In: Any Earlier</option>
+                <option value="0_5">✅ Active In: Apr–Sep (H1)</option>
+                <option value="0_6">✅ Active In: Apr–Oct</option>
+                <option value="ytd">✅ Active In: Apr–Nov (YTD)</option>
+            </select>
+            <select id="zeroWindowFilter" class="combo-select" onchange="handleComboFilterChange()">
+                <option value="none">⏸️ Zero In: None</option>
+                <option value="6_7">⏸️ Zero In: Oct & Nov (Both 0)</option>
+                <option value="7_only">🛑 Zero In: Nov Only (0)</option>
+                <option value="6_only">🛑 Zero In: Oct Only (0)</option>
+            </select>
             <input type="text" id="searchInput" oninput="renderTable()" placeholder="🔍 Search VLE, CSC ID, IRCTC ID, Mobile...">
 
             <button class="btn-action" onclick="resetFilters()">↺ Reset</button>
@@ -308,13 +336,14 @@
                         <th class="th-fy26" id="thCurr">FY 26-27 YTD</th>
                         <th class="th-gap">SHORTFALL (GAP)</th>
                         <th>ACH %</th>
+                        <th>LAST ACTIVE</th>
                         <th>STATUS</th>
                         <th class="th-rmk">VLE FEEDBACK / REMARK (MANUAL)</th>
                         <th>ACTION</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <tr><td colspan="12"><div class="loader"><div class="spinner"></div> Loading Data & Saved Remarks... Please wait.</div></td></tr>
+                    <tr><td colspan="13"><div class="loader"><div class="spinner"></div> Loading Data & Saved Remarks... Please wait.</div></td></tr>
                 </tbody>
             </table>
         </div>
@@ -456,7 +485,7 @@
                 else throw new Error("No data");
             } catch (err) {
                 console.error(err);
-                document.getElementById("tableBody").innerHTML = "<tr><td colspan='12' style='color:#b91c1c; padding:20px;'>❌ Error loading data.</td></tr>";
+                document.getElementById("tableBody").innerHTML = "<tr><td colspan='13' style='color:#b91c1c; padding:20px;'>❌ Error loading data.</td></tr>";
             }
         }
 
@@ -495,6 +524,7 @@
                 if (rawSt.includes("BLOCK") || rawSt.includes("SUSPEND") || rawSt.includes("BLACK")) continue;
 
                 let fy25Total = 0, fy26Total = 0, ytd25 = 0, ytd26 = 0, m25 = [], m26 = [];
+                let lastActiveIdx26 = -1;
 
                 for (let m = 0; m < 12; m++) {
                     let v25 = idx25Arr[m] > -1 ? (parseInt(row[idx25Arr[m]]) || 0) : 0;
@@ -502,10 +532,18 @@
                     m25.push(v25); m26.push(v26);
                     fy25Total += v25;
                     fy26Total += v26;
-                    if (m <= currentMonthLimit) { ytd25 += v25; ytd26 += v26; }
+                    if (m <= currentMonthLimit) {
+                        ytd25 += v25;
+                        ytd26 += v26;
+                        if (v26 > 0) lastActiveIdx26 = m;
+                    }
                 }
 
-                if (fy25Total <= 0 && ytd25 <= 0) continue;
+                if (fy25Total <= 0 && ytd25 <= 0 && ytd26 <= 0) continue;
+
+                let lastActiveLabel = lastActiveIdx26 > -1
+                    ? `${monthShortArr[lastActiveIdx26]} ${lastActiveIdx26 >= 9 ? '27' : '26'}`
+                    : 'None (FY 26-27)';
 
                 let oldDist = idxolddist > -1 ? String(row[idxolddist] || 'Unknown').trim() : 'Unknown';
                 let newDist = idxnewdist > -1 ? String(row[idxnewdist] || 'Unknown').trim() : 'Unknown';
@@ -526,6 +564,8 @@
                     dmname: dmNameStr,
                     txns_25_26: fy25Total, txns_26_27: fy26Total,
                     ytd_25: ytd25, ytd_26: ytd26,
+                    lastActiveIdx26: lastActiveIdx26,
+                    lastActiveLabel: lastActiveLabel,
                     allowedForOld: allowedOld, allowedForNew: allowedNew,
                     monthsData25: m25, monthsData26: m26
                 });
@@ -533,11 +573,45 @@
             updateDistrictsDropdown();
         }
 
+        function sumMonths(arr, startIdx, endIdx) {
+            let s = 0;
+            for (let i = startIdx; i <= endIdx; i++) {
+                if (i >= 0 && i < arr.length) s += (arr[i] || 0);
+            }
+            return s;
+        }
+
+        function matchesActivityAndZero(r, activeWin, zeroWin) {
+            let m26 = r.monthsData26 || [];
+            let activeOk = true;
+            if (activeWin === '0_5') activeOk = sumMonths(m26, 0, 5) > 0;
+            else if (activeWin === '0_6') activeOk = sumMonths(m26, 0, 6) > 0;
+            else if (activeWin === 'ytd') activeOk = sumMonths(m26, 0, currentMonthLimit) > 0;
+
+            let zeroOk = true;
+            if (zeroWin === '6_7') zeroOk = (m26[6] || 0) === 0 && (m26[7] || 0) === 0;
+            else if (zeroWin === '7_only') zeroOk = (m26[7] || 0) === 0;
+            else if (zeroWin === '6_only') zeroOk = (m26[6] || 0) === 0;
+
+            return activeOk && zeroOk;
+        }
+
         function updateDistrictsDropdown() {
             const type = document.getElementById("districtType").value;
             const sel = document.getElementById("districtName");
             let arr = type === "old" ? Array.from(oldDistrictsSet).sort() : Array.from(newDistrictsSet).sort();
             sel.innerHTML = '<option value="All">All Districts</option>' + arr.map(d => `<option value="${d}">${d}</option>`).join("");
+            renderTable();
+        }
+
+        function handleComboFilterChange() {
+            const activeWin = document.getElementById('activeWindowFilter').value;
+            const zeroWin = document.getElementById('zeroWindowFilter').value;
+            if (activeWin !== 'any' || zeroWin !== 'none') {
+                currentKpiFilter = 'all';
+                document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('selected-filter'));
+                document.getElementById('kpi-all').classList.add('selected-filter');
+            }
             renderTable();
         }
 
@@ -555,12 +629,24 @@
             renderTable();
         }
 
+        function getComboLabel(activeWin, zeroWin) {
+            const activeMap = { '0_5': 'Active Apr–Sep', '0_6': 'Active Apr–Oct', 'ytd': 'Active Apr–Nov' };
+            const zeroMap = { '6_7': '0 in Oct & Nov', '7_only': '0 in Nov', '6_only': '0 in Oct' };
+            let parts = [];
+            if (activeMap[activeWin]) parts.push(activeMap[activeWin]);
+            if (zeroMap[zeroWin]) parts.push(zeroMap[zeroWin]);
+            return parts.join(' & ');
+        }
+
         function getFilteredRows() {
             let mode = document.getElementById('compMode').value;
             let distType = document.getElementById('districtType').value;
             let selectedDist = document.getElementById('districtName').value;
             let distKey = distType === 'old' ? 'district_old' : 'district_new';
             let pLvl = document.getElementById('priorityLevel').value;
+            let activeWin = document.getElementById('activeWindowFilter').value;
+            let zeroWin = document.getElementById('zeroWindowFilter').value;
+            let hasCombo = (activeWin !== 'any' || zeroWin !== 'none');
             let q = document.getElementById('searchInput').value.toLowerCase().trim();
 
             let counts = { total: 0, reached: 0, lagging: 0, zero: 0 };
@@ -572,14 +658,17 @@
                 let dist = r[distKey];
                 if (selectedDist !== "All" && dist !== selectedDist) return;
 
+                if (!matchesActivityAndZero(r, activeWin, zeroWin)) return;
+
                 let baseVal = mode === 'ytd' ? r.ytd_25 : r.txns_25_26;
                 let currVal = mode === 'ytd' ? r.ytd_26 : r.txns_26_27;
-                if (baseVal <= 0) return;
+                if (!hasCombo && baseVal <= 0) return;
 
-                if (pLvl === 'super' && baseVal < 100) return;
-                if (pLvl === 'high' && (baseVal < 50 || baseVal >= 100)) return;
-                if (pLvl === 'medium' && (baseVal < 10 || baseVal >= 50)) return;
-                if (pLvl === 'basic' && (baseVal < 1 || baseVal >= 10)) return;
+                let priorityMetric = !hasCombo ? baseVal : Math.max(baseVal, currVal);
+                if (pLvl === 'super' && priorityMetric < 100) return;
+                if (pLvl === 'high' && (priorityMetric < 50 || priorityMetric >= 100)) return;
+                if (pLvl === 'medium' && (priorityMetric < 10 || priorityMetric >= 50)) return;
+                if (pLvl === 'basic' && (priorityMetric < 1 || priorityMetric >= 10)) return;
 
                 let st = currVal >= baseVal ? 'reached' : (currVal === 0 ? 'zero' : 'lagging');
                 counts.total++;
@@ -594,22 +683,35 @@
                 }
 
                 let gap = Math.max(0, baseVal - currVal);
-                let ach = Math.round((currVal / baseVal) * 100);
+                let ach = baseVal > 0 ? Math.round((currVal / baseVal) * 100) : (currVal > 0 ? 100 : 0);
                 list.push({ ...r, dist, baseVal, currVal, gap, ach, st });
             });
 
-            list.sort((a, b) => b.baseVal - a.baseVal || b.gap - a.gap);
-            return { list, counts, mode };
+            if (hasCombo) {
+                list.sort((a, b) => b.currVal - a.currVal || b.baseVal - a.baseVal);
+            } else {
+                list.sort((a, b) => b.baseVal - a.baseVal || b.gap - a.gap);
+            }
+            return { list, counts, mode, activeWin, zeroWin, hasCombo };
         }
 
         function renderTable() {
-            const { list, counts, mode } = getFilteredRows();
+            const { list, counts, mode, activeWin, zeroWin, hasCombo } = getFilteredRows();
+            const comboDesc = getComboLabel(activeWin, zeroWin);
 
-            document.getElementById('mainTitle').innerText = mode === 'ytd'
-                ? `CSC AP – IRCTC TARGET SHORTFALL REPORT (YTD ${ytdRangeText.toUpperCase()})`
-                : 'CSC AP – IRCTC TARGET SHORTFALL REPORT (FULL YEAR FY 25-26 VS 26-27)';
+            let titleSuffix = mode === 'ytd' ? `YTD ${ytdRangeText.toUpperCase()}` : 'FULL YEAR FY 25-26 VS 26-27';
+            if (comboDesc) titleSuffix += ` – ${comboDesc.toUpperCase()}`;
+
+            document.getElementById('mainTitle').innerText = `CSC AP – IRCTC TARGET SHORTFALL REPORT (${titleSuffix})`;
             document.getElementById('thBase').innerText = mode === 'ytd' ? 'FY 25-26 YTD' : 'FY 25-26 FULL';
             document.getElementById('thCurr').innerText = mode === 'ytd' ? 'FY 26-27 YTD' : 'FY 26-27 TOTAL';
+
+            const subTitleEl = document.getElementById('subTitle');
+            if (comboDesc) {
+                subTitleEl.innerText = `Showing: ${comboDesc} (sorted by Highest FY 26-27 Txns)`;
+            } else {
+                subTitleEl.innerText = 'Showing: Not Reached VLEs (Lagging + Zero Txns) sorted by Highest FY 25-26 Txns';
+            }
 
             document.getElementById("val-total").innerText = counts.total.toLocaleString();
             document.getElementById("val-reached").innerText = counts.reached.toLocaleString();
@@ -624,11 +726,15 @@
                         ? `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:800;">ZERO TXNS</span>`
                         : `<span style="background:#f7efe0; color:#92400e; border:1px solid #dfc48e; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:800;">LAGGING</span>`);
 
+                let lastActBadge = zeroWin !== 'none'
+                    ? `<span class="last-active-stopped" title="Zero in selected zero-window">⏸️ ${r.lastActiveLabel}</span>`
+                    : `<span class="last-active-badge">${r.lastActiveLabel}</span>`;
+
                 let saved = savedRemarksMap[r.cscid];
                 let rmkVal = saved ? saved.remark.replace(/"/g, '"') : "";
                 let metaHtml = saved ? `<div class="rmk-meta" id="meta_${r.cscid}">✅ ${saved.by} (${saved.date})</div>` : `<div class="rmk-meta" id="meta_${r.cscid}"></div>`;
 
-                let actBtn = r.st === 'reached'
+                let actBtn = (r.st === 'reached' && !hasCombo)
                     ? `<span class="btn-done">✅ Reached</span>`
                     : `<button class="btn-whatsapp" onclick="sendFollowUpWhatsApp('${r.cscid}')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>`;
 
@@ -642,6 +748,7 @@
                     <td style="color:${r.currVal === 0 ? '#b91c1c' : '#164e63'}; font-weight:800;">${r.currVal}</td>
                     <td style="color:${r.gap > 0 ? '#b91c1c' : '#15803d'}; font-weight:900;">${r.gap > 0 ? '-' + r.gap : '0'}</td>
                     <td style="font-weight:800;">${r.ach}%</td>
+                    <td>${lastActBadge}</td>
                     <td>${stBadge}</td>
                     <td>
                         <div class="rmk-wrap">
@@ -654,8 +761,8 @@
                 </tr>`;
             });
 
-            if (!list.length) html = `<tr><td colspan="12" style="padding:35px; color:var(--muted); font-weight:bold;">No matching VLEs found.</td></tr>`;
-            else if (list.length > 500) html += `<tr><td colspan="12" style="padding:12px; color:var(--forest); font-weight:800;">Showing top 500 VLEs. Click 'HO Excel' to download all ${list.length} records.</td></tr>`;
+            if (!list.length) html = `<tr><td colspan="13" style="padding:35px; color:var(--muted); font-weight:bold;">No matching VLEs found.</td></tr>`;
+            else if (list.length > 500) html += `<tr><td colspan="13" style="padding:12px; color:var(--forest); font-weight:800;">Showing top 500 VLEs. Click 'HO Excel' to download all ${list.length} records.</td></tr>`;
 
             document.getElementById("tableBody").innerHTML = html;
         }
@@ -692,21 +799,44 @@
         }
 
         function sendFollowUpWhatsApp(cscId) {
-            const { list, mode } = getFilteredRows();
+            const { list, mode, zeroWin, hasCombo } = getFilteredRows();
             let r = list.find(x => x.cscid === cscId);
             if (!r) return;
             let mob = r.mobile.replace(/\D/g, '');
             if (mob.length < 10) { showToast("❌ Valid Mobile Number not available!"); return; }
             if (mob.length === 10) mob = "91" + mob;
 
-            let periodText = mode === 'ytd' ? `గత ఏడాది ఇదే సమయానికి (${ytdRangeText})` : 'గత ఫైనాన్షియల్ ఇయర్ (FY 25-26) లో';
-            let statusBlock = r.currVal === 0
-                ? `🔴 *ప్రస్తుత స్థితి:* ఈ సంవత్సరం (FY 26-27) లో ఇంకా ఒక్క టికెట్ కూడా బుక్ చేయలేదు.\n🎯 *టార్గెట్ గ్యాప్:* *${r.gap}* టికెట్లు`
-                : `🟠 *ఈ సంవత్సరం (FY 26-27):* *${r.currVal}* టికెట్లు\n🔴 *ఇంకా కావాల్సినవి (Shortfall):* *${r.gap}* టికెట్లు`;
-
             let displayDesig = loggedInDesig.toUpperCase().trim() === "SPOC" ? "CSC Travel SPOC" : loggedInDesig;
+            let msg = "";
 
-            let msg = `🚆 *CSC AP – IRCTC PERFORMANCE ALERT* 🚆\n` +
+            if (hasCombo && zeroWin !== 'none') {
+                const zeroTeMap = {
+                    '6_7': 'గత 2 నెలలుగా (Oct & Nov)',
+                    '7_only': 'ఈ నెల (Nov) లో',
+                    '6_only': 'Oct నెలలో'
+                };
+                let stoppedText = `${zeroTeMap[zeroWin] || 'ఇటీవల'} ఒక్క టికెట్ కూడా బుక్ చేయలేదు.`;
+
+                msg = `🚆 *CSC AP – IRCTC ACTIVITY ALERT* 🚆\n` +
+                      `━━━━━━━━━━━━━━━━━━━━━━\n` +
+                      `🙏 నమస్కారం *${r.vlename}* గారు,\n\n` +
+                      `🆔 *IRCTC ID:* ${r.irctcid}\n` +
+                      `📍 *జిల్లా:* ${r.dist}\n` +
+                      `━━━━━━━━━━━━━━━━━━━━━━\n` +
+                      `🟢 *ఈ ఏడాది ఇప్పటివరకు:* *${r.currVal}* టికెట్లు (చివరి బుకింగ్: *${r.lastActiveLabel}*)\n` +
+                      `🔴 *గమనిక:* మీరు ${stoppedText}\n` +
+                      `━━━━━━━━━━━━━━━━━━━━━━\n` +
+                      `⚡ దయచేసి మళ్ళీ CSC పోర్టల్ ద్వారా IRCTC టికెట్ బుకింగ్స్ కొనసాగించగలరు.\n\n` +
+                      `🙏 *ధన్యవాదాలు,*\n` +
+                      `👤 *${loggedInUserName}*\n` +
+                      `🏅 *${displayDesig}*`;
+            } else {
+                let periodText = mode === 'ytd' ? `గత ఏడాది ఇదే సమయానికి (${ytdRangeText})` : 'గత ఫైనాన్షియల్ ఇయర్ (FY 25-26) లో';
+                let statusBlock = r.currVal === 0
+                    ? `🔴 *ప్రస్తుత స్థితి:* ఈ సంవత్సరం (FY 26-27) లో ఇంకా ఒక్క టికెట్ కూడా బుక్ చేయలేదు.\n🎯 *టార్గెట్ గ్యాప్:* *${r.gap}* టికెట్లు`
+                    : `🟠 *ఈ సంవత్సరం (FY 26-27):* *${r.currVal}* టికెట్లు\n🔴 *ఇంకా కావాల్సినవి (Shortfall):* *${r.gap}* టికెట్లు`;
+
+                msg = `🚆 *CSC AP – IRCTC PERFORMANCE ALERT* 🚆\n` +
                       `━━━━━━━━━━━━━━━━━━━━━━\n` +
                       `🙏 నమస్కారం *${r.vlename}* గారు,\n\n` +
                       `🆔 *IRCTC ID:* ${r.irctcid}\n` +
@@ -719,12 +849,13 @@
                       `🙏 *ధన్యవాదాలు,*\n` +
                       `👤 *${loggedInUserName}*\n` +
                       `🏅 *${displayDesig}*`;
+            }
 
             window.open(`whatsapp://send?phone=${mob}&text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function downloadExcel() {
-            const { list, mode } = getFilteredRows();
+            const { list, mode, activeWin, zeroWin } = getFilteredRows();
             if (!list.length) { alert("No data to download!"); return; }
 
             let d = new Date();
@@ -732,6 +863,8 @@
             let selDist = document.getElementById('districtName').value || "All";
             let distLabel = selDist === "All" ? "All_Districts" : selDist.replace(/\s+/g, "_");
             let label = mode === 'ytd' ? `YTD (${ytdRangeText})` : 'Full Year';
+            const comboDesc = getComboLabel(activeWin, zeroWin);
+            if (comboDesc) label += ` - ${comboDesc}`;
 
             let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
             <head><meta charset="utf-8">
@@ -743,7 +876,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th colspan="14" style="background:#1b4332; color:#f8f5ec; font-size:15pt; font-weight:bold; text-align:center; padding:12px;">
+                        <th colspan="15" style="background:#1b4332; color:#f8f5ec; font-size:15pt; font-weight:bold; text-align:center; padding:12px;">
                             CSC AP — IRCTC SHORTFALL REPORT (${label}) | ${selDist} (${dateStr})
                         </th>
                     </tr>
@@ -758,6 +891,7 @@
                         <th style="width:85px; background:#164e63;">FY 26-27</th>
                         <th style="width:95px; background:#991b1b;">Shortfall</th>
                         <th style="width:70px; background:#1b4332;">Ach %</th>
+                        <th style="width:105px;">Last Active</th>
                         <th style="width:95px;">Status</th>
                         <th style="width:280px; background:#122d22;">VLE Feedback / Remark</th>
                         <th style="width:160px; background:#122d22;">Updated By</th>
@@ -788,6 +922,7 @@
                     <td style="text-align:center; ${currStyle}">${r.currVal}</td>
                     <td style="text-align:center; font-weight:bold; color:${r.gap > 0 ? '#b91c1c' : '#15803d'};">${r.gap}</td>
                     <td style="text-align:center; font-weight:bold;">${r.ach}%</td>
+                    <td style="text-align:center; font-weight:bold;">${r.lastActiveLabel}</td>
                     <td style="text-align:center; font-weight:bold; background:${stBg}; color:${stCol};">${r.st.toUpperCase()}</td>
                     <td style="text-align:left; white-space:normal;">${rmkText}</td>
                     <td style="text-align:left;">${rmkBy}</td>
@@ -808,18 +943,25 @@
             let distType = document.getElementById('districtType').value;
             let distKey = distType === 'old' ? 'district_old' : 'district_new';
             let pLvl = document.getElementById('priorityLevel').value;
+            let activeWin = document.getElementById('activeWindowFilter').value;
+            let zeroWin = document.getElementById('zeroWindowFilter').value;
+            let hasCombo = (activeWin !== 'any' || zeroWin !== 'none');
 
             let stats = {}, gt = { tot: 0, reach: 0, lag: 0, zero: 0, rmk: 0 };
             globalFollowUpData.forEach(r => {
                 if (isDM && distType === 'old' && !r.allowedForOld) return;
                 if (isDM && distType === 'new' && !r.allowedForNew) return;
+                if (!matchesActivityAndZero(r, activeWin, zeroWin)) return;
+
                 let baseVal = mode === 'ytd' ? r.ytd_25 : r.txns_25_26;
                 let currVal = mode === 'ytd' ? r.ytd_26 : r.txns_26_27;
-                if (baseVal <= 0) return;
-                if (pLvl === 'super' && baseVal < 100) return;
-                if (pLvl === 'high' && (baseVal < 50 || baseVal >= 100)) return;
-                if (pLvl === 'medium' && (baseVal < 10 || baseVal >= 50)) return;
-                if (pLvl === 'basic' && (baseVal < 1 || baseVal >= 10)) return;
+                if (!hasCombo && baseVal <= 0) return;
+
+                let priorityMetric = !hasCombo ? baseVal : Math.max(baseVal, currVal);
+                if (pLvl === 'super' && priorityMetric < 100) return;
+                if (pLvl === 'high' && (priorityMetric < 50 || priorityMetric >= 100)) return;
+                if (pLvl === 'medium' && (priorityMetric < 10 || priorityMetric >= 50)) return;
+                if (pLvl === 'basic' && (priorityMetric < 1 || priorityMetric >= 10)) return;
 
                 let d = r[distKey];
                 if (!stats[d]) stats[d] = { tot: 0, reach: 0, lag: 0, zero: 0, rmk: 0 };
@@ -847,8 +989,12 @@
                 </tr>`;
             }).join("");
 
+            let sumSuffix = mode === 'ytd' ? 'YTD ' + ytdRangeText.toUpperCase() : 'FULL YEAR';
+            const comboDesc = getComboLabel(activeWin, zeroWin);
+            if (comboDesc) sumSuffix += ` – ${comboDesc.toUpperCase()}`;
+
             div.innerHTML = `<div style="border:2px solid #1b4332; border-radius:12px; padding:20px; background:#faf8f2;">
-                <h2 style="text-align:center; color:#122d22; margin-bottom:4px; font-family:'Cinzel', serif;">🎯 IRCTC SHORTFALL SUMMARY (${mode === 'ytd' ? 'YTD ' + ytdRangeText.toUpperCase() : 'FULL YEAR'})</h2>
+                <h2 style="text-align:center; color:#122d22; margin-bottom:4px; font-family:'Cinzel', serif;">🎯 IRCTC SHORTFALL SUMMARY (${sumSuffix})</h2>
                 <p style="text-align:center; font-size:12px; color:#525d56; margin-bottom:14px; font-weight:700;">Date: ${dateStr} | CSC AP Travel Team</p>
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                     <thead><tr style="background:#1b4332; color:#f8f5ec; border-bottom:2px solid #c5a059;">
@@ -900,6 +1046,8 @@
             document.getElementById("districtType").value = "old";
             document.getElementById("districtName").value = "All";
             document.getElementById("priorityLevel").value = "all";
+            document.getElementById("activeWindowFilter").value = "any";
+            document.getElementById("zeroWindowFilter").value = "none";
             document.getElementById("searchInput").value = "";
             setKpiFilter('not_reached');
             updateDistrictsDropdown();
