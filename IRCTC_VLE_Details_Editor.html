@@ -6,7 +6,7 @@
     <title>VLE Details Editor - CSC TravelCloud</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* 🌟 Royal Cream, Forest Green & Antique Gold Theme 🌟 */
+        /* Royal Cream, Forest Green & Antique Gold Theme */
         :root {
             --cream-bg: #f4f1e6;
             --cream-card: #faf8f2;
@@ -21,7 +21,7 @@
             --border: #d5cfbe;
         }
 
-        /* 🌟 Iframe Friendly Basic Settings 🌟 */
+        /* Iframe Friendly Basic Settings */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--cream-bg); color: var(--charcoal); display: flex; flex-direction: column; min-height: 100vh; padding: 12px 15px; gap: 14px; }
 
@@ -34,7 +34,7 @@
             font-family: 'Cinzel', serif; font-size: 19px; color: var(--forest); font-weight: 800;
             display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; text-transform: uppercase;
         }
-        
+
         .btn-action {
             background-color: #ffffff; color: var(--forest); border: 1.5px solid var(--forest); padding: 8px 16px;
             border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
@@ -67,7 +67,7 @@
         }
         .search-input:focus { border-color: var(--forest); background-color: #ffffff; box-shadow: 0 0 0 4px rgba(27, 67, 50, 0.12); }
         .search-input:disabled { background-color: var(--cream-alt); color: var(--muted); cursor: not-allowed; }
-        
+
         .btn-find {
             background-color: var(--forest); color: #f8f5ec; border: 1.5px solid var(--forest-dark);
             padding: 12px 26px; border-radius: 8px; font-size: 14.5px; font-weight: 800; cursor: pointer;
@@ -76,6 +76,12 @@
         .btn-find:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
         .btn-find:disabled { background-color: var(--border); color: var(--muted); border-color: var(--border); box-shadow: none; cursor: not-allowed; }
         .btn-find:hover:not(:disabled) { background-color: var(--gold); color: var(--charcoal); border-color: #a6823c; box-shadow: 0 3px 0 #8f6e30; }
+
+        .db-status-note {
+            margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--muted); display: none;
+            padding: 8px 12px; border-radius: 7px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b;
+        }
+        .db-status-note.ok { background: var(--forest-soft); border-color: #9cc5ae; color: var(--forest-dark); }
 
         /* Editor Form Card */
         .editor-card {
@@ -88,7 +94,7 @@
             text-transform: uppercase; letter-spacing: 0.8px; display: flex; justify-content: space-between;
             align-items: center; border-bottom: 3px solid var(--gold);
         }
-        
+
         .status-badge { padding: 4px 13px; border-radius: 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 800; text-transform: uppercase; }
         .status-active { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .status-inactive { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
@@ -98,7 +104,7 @@
         .form-grid { padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-group.full-width { grid-column: span 2; }
-        
+
         .form-group label { font-size: 11.5px; font-weight: 800; color: var(--forest-dark); text-transform: uppercase; letter-spacing: 0.5px; }
         .form-control {
             padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14.5px;
@@ -139,21 +145,17 @@
         #accessDeniedMsg p { font-size: 17px; color: var(--forest-dark); font-weight: 700; }
         #accessDeniedMsg span { font-size: 13.5px; color: var(--muted); margin-top: 6px; font-weight: 600; }
 
-        /* 📱 MOBILE RESPONSIVE STYLES (మొబైల్ కోసం ప్రత్యేకమైన సెట్టింగ్స్) 📱 */
+        /* Mobile Responsive Styles */
         @media (max-width: 768px) {
             body { padding: 10px; }
-
             .top-controls { flex-direction: column; gap: 10px; padding: 12px; }
             .page-heading { font-size: 15px; text-align: center; }
             #fullscreenBtn { display: none; }
-
             .search-card { padding: 16px; }
             .search-input-group { flex-direction: column; gap: 10px; }
             .search-input, .btn-find { width: 100%; max-width: 100%; }
-
             .form-grid { grid-template-columns: 1fr; padding: 20px; gap: 15px; }
             .form-group.full-width { grid-column: span 1; }
-
             .form-actions { padding: 15px 20px; flex-direction: column; gap: 10px; }
             .btn-save { width: 100%; padding: 12px; }
         }
@@ -172,19 +174,21 @@
 
     <div class="top-controls" id="topControlsSection">
         <div class="page-heading">🛠️ VLE Information Editor & Corrector</div>
-        <div class="filter-group">
+        <div class="filter-group" style="display:flex; gap:8px;">
+            <button class="btn-action" id="refreshBtn" onclick="forceRefreshData()">🔄 Reload Sheet</button>
             <button class="btn-action" id="fullscreenBtn" onclick="toggleFullScreen()">⛶ Full Screen</button>
         </div>
     </div>
 
     <div class="editor-container" id="editorMainSection">
-        
+
         <div class="search-card">
             <div class="search-title">🔍 Search VLE to Update Details</div>
             <div class="search-input-group">
                 <input type="text" id="vleSearchInput" class="search-input" placeholder="⏳ Loading Database... Please wait" disabled onkeypress="handleKeyPress(event)">
-                <button class="btn-find" id="btnSearch" onclick="searchVLE()" disabled>Loading...</button>
+                <button class="btn-find" id="btnSearch" onclick="handleSearchOrRetry()" disabled>Loading...</button>
             </div>
+            <div id="dbStatusNote" class="db-status-note"></div>
         </div>
 
         <div class="editor-card" id="editorFormCard">
@@ -192,14 +196,14 @@
                 <span>📝 Edit Information</span>
                 <span id="vleStatusBadge" class="status-badge">Active</span>
             </div>
-            
+
             <div class="form-grid">
-                
+
                 <div class="form-group">
                     <label>CSC ID (Fixed Key)</label>
                     <input type="text" id="editCscId" class="form-control form-readonly" readonly>
                 </div>
-                
+
                 <div class="form-group">
                     <label>VLE Name</label>
                     <input type="text" id="editVleName" class="form-control">
@@ -247,8 +251,8 @@
             </div>
         </div>
 
-    </div> 
-    
+    </div>
+
     <div id="accessDeniedMsg">
         <h1>🚫 Access Denied</h1>
         <p>You do not have permission to view or edit VLE details.</p>
@@ -260,71 +264,186 @@
     <script>
         let globalVlesList = [];
         let selectedVleIndex = -1;
-        let isDataReady = false; 
-        
+        let isDataReady = false;
+        let hasLoadError = false;
+
         const apiURL = "https://script.google.com/macros/s/AKfycby4S9U-tUh14QeZDI17UsOIOoEi5DMgORTWYllh1knGoeZQS_IJoavZWZ6RDWsD5uls/exec";
 
         window.onload = function() {
-            let userDesignation = localStorage.getItem("userDesignation") || "State Head";
-            
+            let userDesignation = "State Head";
+            try {
+                userDesignation = localStorage.getItem("userDesignation") || "State Head";
+            } catch (e) {}
+
             if (userDesignation === "District Manager") {
                 document.getElementById("topControlsSection").style.display = "none";
                 document.getElementById("editorMainSection").style.display = "none";
                 document.getElementById("accessDeniedMsg").style.display = "flex";
-                return; 
+                return;
             }
-            
-            fetchSheetData();
+
+            fetchSheetData(false);
         };
 
-        async function fetchSheetData() {
-            try {
-                let cachedData = sessionStorage.getItem("cscTravelData");
-                let rawData;
-                
-                if (cachedData) {
-                    rawData = JSON.parse(cachedData);
-                } else {
-                    let response = await fetch(apiURL);
-                    rawData = await response.json();
-                    sessionStorage.setItem("cscTravelData", JSON.stringify(rawData));
+        function forceRefreshData() {
+            try { sessionStorage.removeItem("cscTravelData"); } catch (e) {}
+            fetchSheetData(true);
+        }
+
+        function handleSearchOrRetry() {
+            if (hasLoadError) {
+                forceRefreshData();
+            } else {
+                searchVLE();
+            }
+        }
+
+        function setStatusNote(msg, isOk) {
+            const note = document.getElementById("dbStatusNote");
+            if (!msg) { note.style.display = "none"; return; }
+            note.innerText = msg;
+            note.className = "db-status-note" + (isOk ? " ok" : "");
+            note.style.display = "block";
+        }
+
+        // Safely extract 2D array from any Apps Script JSON format
+        function extractTableRows(parsed) {
+            if (!parsed) return null;
+
+            // Case 1: Already a 2D array [[headers...], [row1...]]
+            if (Array.isArray(parsed) && parsed.length > 0 && Array.isArray(parsed[0])) {
+                return parsed;
+            }
+
+            // Case 2: Array of Objects [{ "CSC ID": "...", ... }]
+            if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "object" && parsed[0] !== null) {
+                const keys = Object.keys(parsed[0]);
+                const rows = [keys];
+                for (let i = 0; i < parsed.length; i++) {
+                    rows.push(keys.map(k => parsed[i][k] != null ? parsed[i][k] : ""));
                 }
-                
-                processVleData(rawData);
-                
-                document.getElementById("vleSearchInput").placeholder = "Enter CSC ID or IRCTC ID...";
-                document.getElementById("vleSearchInput").disabled = false;
-                document.getElementById("btnSearch").disabled = false;
-                document.getElementById("btnSearch").innerText = "Fetch Details";
+                return rows;
+            }
+
+            // Case 3: Wrapped Object { data: [...], rows: [...], values: [...], irctc: [...] }
+            if (typeof parsed === "object" && !Array.isArray(parsed)) {
+                const candidateKeys = ["data", "rows", "values", "records", "irctc", "result", "sheetData"];
+                for (let k of candidateKeys) {
+                    if (Array.isArray(parsed[k]) && parsed[k].length > 0) {
+                        return extractTableRows(parsed[k]);
+                    }
+                }
+                for (let k of Object.keys(parsed)) {
+                    if (Array.isArray(parsed[k]) && parsed[k].length > 0) {
+                        return extractTableRows(parsed[k]);
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function fetchSheetData(bypassCache) {
+            const searchInput = document.getElementById("vleSearchInput");
+            const btnSearch = document.getElementById("btnSearch");
+
+            isDataReady = false;
+            hasLoadError = false;
+            searchInput.disabled = true;
+            searchInput.placeholder = "⏳ Loading Database... Please wait";
+            btnSearch.disabled = true;
+            btnSearch.innerText = "Loading...";
+            setStatusNote("", false);
+
+            try {
+                let rawRows = null;
+
+                // 1. Try reading sessionStorage safely (isolated so corrupted/blocked cache never crashes)
+                if (!bypassCache) {
+                    try {
+                        const cachedStr = sessionStorage.getItem("cscTravelData");
+                        if (cachedStr) {
+                            const parsedCache = JSON.parse(cachedStr);
+                            rawRows = extractTableRows(parsedCache);
+                        }
+                    } catch (cacheErr) {
+                        console.warn("Ignoring invalid sessionStorage cache:", cacheErr);
+                        try { sessionStorage.removeItem("cscTravelData"); } catch (e) {}
+                    }
+                }
+
+                // 2. Fetch fresh from Google Apps Script if no valid cache
+                if (!rawRows) {
+                    const response = await fetch(apiURL, { method: "GET", redirect: "follow" });
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status + " from Google Apps Script");
+                    }
+                    const text = await response.text();
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(text);
+                    } catch (jsonErr) {
+                        if (text.trim().startsWith("<")) {
+                            throw new Error("Apps Script returned an HTML page instead of JSON (check Web App deploy access = 'Anyone').");
+                        }
+                        throw new Error("Invalid JSON returned by Google Sheet API.");
+                    }
+
+                    rawRows = extractTableRows(parsed);
+                    if (!rawRows || rawRows.length < 2) {
+                        throw new Error("Google Sheet API returned empty or unexpected data format.");
+                    }
+
+                    // 3. Save to sessionStorage inside its OWN try/catch so QuotaExceededError (>5MB) NEVER breaks the page!
+                    try {
+                        sessionStorage.setItem("cscTravelData", JSON.stringify(rawRows));
+                    } catch (quotaErr) {
+                        console.warn("Dataset exceeds sessionStorage 5MB limit; continuing in memory:", quotaErr);
+                    }
+                }
+
+                processVleData(rawRows);
+
+                searchInput.placeholder = "Enter CSC ID, IRCTC ID, or Mobile...";
+                searchInput.disabled = false;
+                btnSearch.disabled = false;
+                btnSearch.innerText = "Fetch Details";
                 isDataReady = true;
+                setStatusNote("✅ Database Ready: " + globalVlesList.length.toLocaleString("en-IN") + " VLE records loaded.", true);
 
             } catch (error) {
                 console.error("Error loading data:", error);
-                document.getElementById("btnSearch").innerText = "❌ Error Loading Data";
+                hasLoadError = true;
+                searchInput.placeholder = "Connection failed. Click Retry.";
+                btnSearch.disabled = false;
+                btnSearch.innerText = "🔄 Retry Load";
+                setStatusNote("⚠️ Error Details: " + (error && error.message ? error.message : "Failed to connect with Google Sheet"), false);
                 showToast("❌ Failed to connect with Google Sheet!");
             }
         }
 
         function processVleData(rawData) {
-            if(!rawData || rawData.length === 0) return;
-            
+            if (!rawData || rawData.length === 0 || !Array.isArray(rawData[0])) return;
+
             let cleanHeaders = rawData[0].map(h => h ? h.toString().toLowerCase().replace(/[^a-z0-9]/g, '') : '');
-            
-            let idxcscid = cleanHeaders.findIndex(h => h.includes('cscid'));
-            let idxirctc = cleanHeaders.findIndex(h => h.includes('irctcid'));
+
+            let idxcscid   = cleanHeaders.findIndex(h => h.includes('cscid'));
+            let idxirctc   = cleanHeaders.findIndex(h => h.includes('irctcid') || h === 'userid');
             let idxvlename = cleanHeaders.findIndex(h => h.includes('vlename') || h === 'name');
             let idxolddist = cleanHeaders.findIndex(h => h.includes('olddistrict'));
-            let idxnewdist = cleanHeaders.findIndex(h => h.includes('newdistrict'));
-            let idxmob = cleanHeaders.findIndex(h => h === 'mobile' || h.includes('mobileno'));
-            let idxvlemob = cleanHeaders.findIndex(h => h.includes('vlemobile'));
-            let idxho = cleanHeaders.findIndex(h => h.includes('horemarks'));
-            let idxempname = cleanHeaders.findIndex(h => h.includes('employeename') || h.includes('empname'));
-            
+            let idxnewdist = cleanHeaders.findIndex(h => h.includes('newdistrict') || h === 'district' || h === 'districtname');
+            let idxmob     = cleanHeaders.findIndex(h => h === 'mobile' || h.includes('mobileno'));
+            let idxvlemob  = cleanHeaders.findIndex(h => h.includes('vlemobile'));
+            let idxho      = cleanHeaders.findIndex(h => h.includes('horemarks'));
+            let idxempname = cleanHeaders.findIndex(h => h.includes('employeename') || h.includes('empname') || h.includes('dmname'));
+
+            let idx23 = cleanHeaders.findIndex(h => h.includes('2223'));
+            let idx24 = cleanHeaders.findIndex(h => h.includes('2324'));
+            let idx25 = cleanHeaders.findIndex(h => h.includes('2425'));
             let idx26 = cleanHeaders.findIndex(h => h.includes('202526') || h.includes('2526'));
-            
+
             let mIndices = [];
             let idx27 = -1;
-            
+
             if (idx26 > -1) {
                 for (let k = 1; k <= 12; k++) {
                     if (idx26 + k < rawData[0].length) mIndices.push(idx26 + k);
@@ -334,23 +453,26 @@
 
             globalVlesList = [];
 
-            for(let i=1; i<rawData.length; i++) {
+            for (let i = 1; i < rawData.length; i++) {
                 let row = rawData[i];
-                let cscId = idxcscid > -1 ? (row[idxcscid] || '').toString().trim() : '';
-                if(!cscId || cscId === '-') continue;
+                if (!row || !Array.isArray(row)) continue;
 
-                let fy23 = cleanHeaders.findIndex(h => h.includes('2223')) > -1 ? (parseInt(row[cleanHeaders.findIndex(h => h.includes('2223'))]) || 0) : 0;
-                let fy24 = cleanHeaders.findIndex(h => h.includes('2324')) > -1 ? (parseInt(row[cleanHeaders.findIndex(h => h.includes('2324'))]) || 0) : 0;
-                let fy25 = cleanHeaders.findIndex(h => h.includes('2425')) > -1 ? (parseInt(row[cleanHeaders.findIndex(h => h.includes('2425'))]) || 0) : 0;
-                let fy26 = idx26 > -1 ? (parseInt(row[idx26]) || 0) : 0;
+                let cscId = idxcscid > -1 ? (row[idxcscid] || '').toString().trim() : '';
+                if (!cscId || cscId === '-') continue;
+
+                let fy23 = idx23 > -1 ? (parseInt(row[idx23], 10) || 0) : 0;
+                let fy24 = idx24 > -1 ? (parseInt(row[idx24], 10) || 0) : 0;
+                let fy25 = idx25 > -1 ? (parseInt(row[idx25], 10) || 0) : 0;
+                let fy26 = idx26 > -1 ? (parseInt(row[idx26], 10) || 0) : 0;
 
                 let monthSum = 0;
-                mIndices.forEach(colIdx => {
-                    if(colIdx > -1) monthSum += (parseInt(row[colIdx]) || 0);
-                });
+                for (let m = 0; m < mIndices.length; m++) {
+                    let colIdx = mIndices[m];
+                    if (colIdx > -1) monthSum += (parseInt(row[colIdx], 10) || 0);
+                }
                 let fy27Total = monthSum;
                 if (fy27Total === 0 && idx27 > -1) {
-                    fy27Total = parseInt(row[idx27]) || 0;
+                    fy27Total = parseInt(row[idx27], 10) || 0;
                 }
 
                 let hoRemarks = idxho > -1 ? (row[idxho] || '').toString() : '';
@@ -386,30 +508,32 @@
 
         function handleKeyPress(event) {
             if (event.key === "Enter") {
-                searchVLE();
+                handleSearchOrRetry();
             }
         }
 
         function searchVLE() {
-            if (!isDataReady) return; 
+            if (!isDataReady) return;
 
             let query = document.getElementById("vleSearchInput").value.trim().toLowerCase();
             let formCard = document.getElementById("editorFormCard");
             let btn = document.getElementById("btnSearch");
 
             formCard.style.display = "none";
-            
+
             if (query === "") {
-                showToast("⚠️ Enter CSC ID or IRCTC ID first!");
+                showToast("⚠️ Enter CSC ID, IRCTC ID, or Mobile first!");
                 return;
             }
 
             btn.innerText = "Searching...";
 
             setTimeout(() => {
-                let foundIndex = globalVlesList.findIndex(v => 
-                    v.cscid.toLowerCase() === query || 
-                    v.irctc.toLowerCase() === query
+                let foundIndex = globalVlesList.findIndex(v =>
+                    v.cscid.toLowerCase() === query ||
+                    v.irctc.toLowerCase() === query ||
+                    v.mob.toLowerCase() === query ||
+                    v.vlemob.toLowerCase() === query
                 );
 
                 btn.innerText = "Fetch Details";
@@ -430,7 +554,7 @@
 
                     let badge = document.getElementById("vleStatusBadge");
                     badge.className = "status-badge";
-                    
+
                     if (v.status === 'blocked') {
                         badge.innerText = "HO Blocked 🚫";
                         badge.classList.add("status-blocked");
@@ -451,10 +575,10 @@
                     selectedVleIndex = -1;
                     showToast("❌ VLE Record Not Found! Check the ID.");
                 }
-            }, 300); 
+            }, 200);
         }
 
-        // 🌟 ZERO DELAY BACKGROUND SAVING LOGIC 🌟
+        // Zero Delay Background Saving Logic
         function saveVLEChanges() {
             if (selectedVleIndex === -1) return;
 
@@ -467,7 +591,7 @@
             let vleMob = document.getElementById("editVleMob").value.trim();
             let hoRemarks = document.getElementById("editHoRemarks").value.trim();
 
-            if(vleName === "" || mob === "") {
+            if (vleName === "" || mob === "") {
                 showToast("⚠️ VLE Name and Mobile can't be empty!");
                 return;
             }
@@ -478,7 +602,7 @@
             btn.disabled = true;
 
             let payload = {
-                action: "updateVleDetails", 
+                action: "updateVleDetails",
                 cscid: cscId,
                 vlename: vleName,
                 irctcid: irctcId,
@@ -489,7 +613,6 @@
                 horemarks: hoRemarks
             };
 
-            // 1. Send data to Google Sheet in the Background (No await)
             fetch(apiURL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -498,7 +621,6 @@
               .then(result => console.log("Google Sheet Updated:", result))
               .catch(err => console.error("Background Save Error:", err));
 
-            // 2. Instantly update the local UI Data (Optimistic Update)
             let v = globalVlesList[selectedVleIndex];
             v.vlename = vleName;
             v.irctc = irctcId;
@@ -509,23 +631,23 @@
             v.hoRemark = hoRemarks;
 
             let hoLower = hoRemarks.toLowerCase();
-            if(hoLower.includes('suspend') || hoLower.includes('blacklist') || hoLower.includes('block')) {
+            if (hoLower.includes('suspend') || hoLower.includes('blacklist') || hoLower.includes('block')) {
                 v.status = 'blocked';
-            } else if(v.lifetimeTxns === 0) {
+            } else if (v.lifetimeTxns === 0) {
                 v.status = 'never';
-            } else if(v.fy27 === 0) {
+            } else if (v.fy27 === 0) {
                 v.status = 'inactive';
             } else {
                 v.status = 'active';
             }
 
-            // Remove caches globally so updates show on next load
-            sessionStorage.removeItem("cscTravelData");
-            localStorage.removeItem("cscGlobalData");
+            try {
+                sessionStorage.removeItem("cscTravelData");
+                localStorage.removeItem("cscGlobalData");
+            } catch (e) {}
 
             showToast("🎉 Details Updated Successfully!");
 
-            // 3. Quickly reset the UI within half a second!
             setTimeout(() => {
                 document.getElementById("editorFormCard").style.display = "none";
                 document.getElementById("vleSearchInput").value = "";
@@ -537,12 +659,12 @@
 
         function showToast(msg) {
             let toast = document.getElementById("toast");
-            if(toast) {
-                if(msg.includes("❌") || msg.includes("⚠️")) {
-                    toast.style.backgroundColor = "#991b1b"; 
+            if (toast) {
+                if (msg.includes("❌") || msg.includes("⚠️")) {
+                    toast.style.backgroundColor = "#991b1b";
                     toast.style.borderColor = "#fca5a5";
                 } else {
-                    toast.style.backgroundColor = "#122d22"; 
+                    toast.style.backgroundColor = "#122d22";
                     toast.style.borderColor = "#c5a059";
                 }
                 toast.innerText = msg;
@@ -564,7 +686,7 @@
             } catch (e) { console.log("Fullscreen not supported"); }
         }
 
-        document.addEventListener('fullscreenchange', (event) => {
+        document.addEventListener('fullscreenchange', () => {
             let btn = document.getElementById("fullscreenBtn");
             if (!document.fullscreenElement) {
                 btn.innerHTML = "⛶ Full Screen";
