@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSC AP – IRCTC Calling Remarks Collector & Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root{--bg:#f4f1e6;--card:#faf8f2;--alt:#f0ece0;--f:#1b4332;--fd:#122d22;--fs:#e9f2ed;--g:#c5a059;--gs:#f7efe0;--c:#141a17;--m:#525d56;--b:#d5cfbe}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}
+    body{background:var(--bg);color:var(--c);padding:14px 16px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+    .bar{background:var(--card);border:1.5px solid var(--f);border-radius:10px;padding:12px 16px;box-shadow:0 3px 10px rgba(27,67,50,.08);display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .brand{font-family:'Cinzel',serif;font-size:16.5px;font-weight:800;color:var(--fd);letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+    .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .up{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px dashed var(--f);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:800;color:var(--fd);cursor:pointer;height:34px}
+    .up:hover{background:var(--fs)}
+    .up input{display:none}
+    .sel,.inp{border:1px solid var(--b);border-radius:6px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--c);background:#fff;outline:none;height:34px}
+    .sel:focus,.inp:focus{border-color:var(--f);box-shadow:0 0 0 2px rgba(27,67,50,.14)}
+    .btn{font-size:12px;font-weight:800;padding:6px 11px;border-radius:6px;border:1.5px solid var(--f);cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:34px;white-space:nowrap}
+    .bw{background:#fff;color:var(--f)}.bw:hover{background:var(--f);color:#fff}
+    .bf{background:var(--f);color:#f8f5ec;border-color:var(--fd)}.bf:hover{background:var(--fd);color:#e6c885}
+    .bg{background:var(--g);color:var(--c);border-color:#a6823c}.bg:hover{background:#b08a42;color:#fff}
+    .bs{background:#164e63;color:#fff;border-color:#0e3746}.bs:hover{background:#0e3746;color:#e6c885}
+    .bd{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}.bd:hover{background:#b91c1c;color:#fff}
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab-btn{padding:7px 16px;border-radius:8px;border:1.5px solid var(--f);background:#fff;color:var(--fd);font-size:12.5px;font-weight:800;cursor:pointer}
+    .tab-btn.active{background:var(--f);color:#f8f5ec;border-color:var(--fd);box-shadow:0 2px 6px rgba(27,67,50,.22)}
+
+    .wrap{background:var(--card);border:1.5px solid var(--f);border-radius:12px;padding:18px 20px 20px;box-shadow:0 4px 18px rgba(27,67,50,.08);display:flex;flex-direction:column;gap:12px;width:100%}
+    .hdr{background:linear-gradient(135deg,var(--fd),var(--f));color:#f8f5ec;padding:14px 20px;border-radius:10px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .hdr h1{font-family:'Cinzel',serif;font-size:19.5px;font-weight:800;letter-spacing:.7px;margin-bottom:3px;color:#fff}
+    .hdr p{font-size:12px;font-weight:600;color:#e6c885}
+    .hdr-r{text-align:right}
+    .hbadge{display:inline-block;background:rgba(197,160,89,.22);border:1px solid var(--g);color:#f8f5ec;padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:800}
+    .hdate{font-size:11px;color:#d5cfbe;margin-top:4px;font-weight:700}
+
+    .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+    .kcard{background:#fff;border:1px solid var(--b);border-left:5px solid var(--f);border-radius:9px;padding:11px 14px;box-shadow:0 2px 6px rgba(27,67,50,.05);display:flex;flex-direction:column;gap:3px}
+    .kcard.kg{border-left-color:#15803d;background:#f0fdf4}
+    .kcard.kr{border-left-color:#b91c1c;background:#fef2f2}
+    .kcard.kb{border-left-color:#164e63}
+    .kcard.kgo{border-left-color:var(--g);background:var(--gs)}
+    .klbl{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--m);letter-spacing:.4px}
+    .kval{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--fd)}
+    .ksub{font-size:11px;font-weight:700;color:var(--m)}
+
+    .cat-bar{background:linear-gradient(90deg,var(--fd) 0%,var(--f) 65%,#164e63 100%);color:#faf8f2;border:1.5px solid var(--g);border-radius:9px;padding:8px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .cat-t{font-family:'Cinzel',serif;font-size:12px;font-weight:800;color:#e6c885;letter-spacing:.4px}
+    .cat-p{background:rgba(255,255,255,.12);border:1px solid rgba(197,160,89,.55);color:#fff;padding:3px 9px;border-radius:16px;font-size:11px;font-weight:800}
+    .cat-p.hi{background:var(--g);color:var(--c);border-color:#e6c885}
+
+    .tscroll{width:100%;overflow:auto;border:1.5px solid var(--f);border-radius:8px;max-height:60vh;position:relative}
+    :fullscreen .tscroll{max-height:68vh}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;text-align:center}
+    table thead{position:sticky;top:0;z-index:20;background:var(--fd);box-shadow:0 2px 5px rgba(18,45,34,.18)}
+    table tfoot{position:sticky;bottom:0;z-index:15;box-shadow:0 -2px 5px rgba(18,45,34,.18)}
+    thead th{padding:9px 7px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#f8f5ec;background:var(--fd);border-right:1px solid rgba(255,255,255,.14);border-bottom:2px solid var(--g);white-space:nowrap}
+    tbody td{padding:7px 7px;font-weight:700;background:var(--card);border-bottom:1px solid var(--b);border-right:1px solid #e6e1d3;font-variant-numeric:tabular-nums;vertical-align:middle}
+    tbody tr:nth-child(even) td{background:var(--alt)}
+    tbody tr:hover td{background:var(--gs)!important}
+    tbody tr.row-done td:first-child{border-left:4px solid #15803d}
+    tbody tr.row-pend td:first-child{border-left:4px solid #b91c1c}
+    .tl{text-align:left;white-space:normal;line-height:1.3}
+    .nw{white-space:nowrap}
+    .mono{font-family:monospace;font-weight:800}
+    .z0{background:#fee2e2!important;color:#b91c1c!important;font-weight:900!important}
+    .hit{background:#bbf7d0!important;color:#14532d!important;font-weight:900!important}
+    .mid{background:#dbeafe!important;color:#1e40af!important;font-weight:900!important}
+
+    .badge{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:800;display:inline-block;white-space:nowrap}
+    .b-act{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+    .b-inact{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+    .b-conn{background:#bbf7d0;color:#14532d;border:1px solid #4ade80}
+    .b-nr{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+    .b-blk{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}
+    .b-pend{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+
+    .c-sel{padding:4px 6px;border-radius:5px;font-size:11px;font-weight:800;border:1.5px solid var(--b);cursor:pointer;min-width:118px;background:#fff}
+    .c-sel.st-Connected{background:#dcfce7;color:#14532d;border-color:#4ade80}
+    .c-sel.st-NotReachable{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+    .c-sel.st-Blocked{background:#f3e8ff;color:#6b21a8;border-color:#c084fc}
+    .c-sel.st-Pending{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+    .q-sel{padding:4px 6px;border-radius:5px;font-size:11px;font-weight:700;border:1px solid var(--b);background:#fff;width:175px;margin-bottom:4px;display:block}
+    .rem-inp{width:230px;padding:5px 7px;border:1.5px solid var(--b);border-radius:5px;font-size:11.5px;font-weight:700;color:var(--c);background:#fff;outline:none}
+    .rem-inp:focus{border-color:var(--f);box-shadow:0 0 0 2px rgba(27,67,50,.15)}
+    .rem-inp.filled{background:#f0fdf4;border-color:#86efac;color:#14532d}
+    .rem-print{display:none;text-align:left;font-size:11px;font-weight:800;line-height:1.35;white-space:normal;max-width:260px}
+
+    .mob-link{color:var(--fd);text-decoration:none;font-weight:800}
+    .mob-link:hover{text-decoration:underline;color:#7c4a12}
+    .wa-mini{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:4px;background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:10px;text-decoration:none;font-weight:800}
+    .wa-mini:hover{background:#15803d;color:#fff}
+
+    tfoot tr.trow td{background:var(--fd)!important;color:#fff!important;font-weight:900!important;font-size:12.5px!important;padding:10px 7px;border-top:2px solid var(--g)!important;border-right:1px solid rgba(255,255,255,.12)!important}
+    tfoot tr.trow td.tlbl{text-align:right;padding-right:12px;color:#e6c885!important}
+
+    .foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--m);border-top:1px dashed var(--b);padding-top:9px;flex-wrap:wrap;gap:6px}
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--fd);color:#f8f5ec;border:1.5px solid var(--g);padding:10px 22px;border-radius:25px;font-size:13px;font-weight:700;z-index:3000;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+    /* COMPACT CRISP PNG EXPORT MODE */
+    html.exp,html.exp body{height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:var(--card)!important}
+    html.exp .no-exp{display:none!important}
+    html.exp .wrap{width:fit-content!important;min-width:860px!important;max-width:none!important;padding:14px 16px!important;gap:9px!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+    html.exp .tscroll{max-height:none!important;overflow:visible!important;width:auto!important}
+    html.exp table thead,html.exp table tfoot{position:static!important;box-shadow:none!important}
+    html.exp .q-sel,html.exp .rem-inp,html.exp .c-sel,html.exp .wa-mini{display:none!important}
+    html.exp .rem-print{display:block!important}
+    html.exp table th{padding:6px 6px!important;font-size:9.5px!important}
+    html.exp table td{padding:5px 6px!important;font-size:10.5px!important}
+  </style>
+</head>
+<body>
+
+  <div class="bar no-exp">
+    <div class="row">
+      <div class="brand">📞 CSC AP – IRCTC CALLING REMARKS & REPORT TRACKER</div>
+      <div class="grp">
+        <label class="up" title="Upload updated or new Calling Remarks Excel">📁 Upload Excel<input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)"></label>
+        <button class="btn bf" onclick="downloadColorfulExcel()">📥 Colorful Excel (.xlsx)</button>
+        <button class="btn bg" id="dlSumImgBtn" onclick="downloadReportImage('summary')">📸 Summary Image</button>
+        <button class="btn bs" id="dlDetImgBtn" onclick="downloadReportImage('detail')">📸 Remarks Table Image</button>
+        <button class="btn bw" id="fsBtn" onclick="toggleFullScreen()">⛶ Full Screen</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabEntryBtn" onclick="switchTab('entry')">📋 Calling Remarks Entry (64)</button>
+        <button class="tab-btn" id="tabSummaryBtn" onclick="switchTab('summary')">📊 DM-Wise Summary Report</button>
+      </div>
+
+      <div class="grp">
+        <select id="dmFilter" class="sel" onchange="renderAll()"><option value="ALL">All DMs (Employees)</option></select>
+        <select id="distFilter" class="sel" onchange="renderAll()"><option value="ALL">All Districts</option></select>
+        <select id="irctcStatusFilter" class="sel" onchange="renderAll()">
+          <option value="ALL">IRCTC: All</option>
+          <option value="Active">Active Only</option>
+          <option value="Inactive">Inactive Only</option>
+        </select>
+        <select id="remFilter" class="sel" onchange="renderAll()">
+          <option value="ALL">Remarks: All</option>
+          <option value="PENDING">🔴 Pending Remarks</option>
+          <option value="FILLED">🟢 Filled Remarks</option>
+        </select>
+        <input type="text" id="searchBox" class="inp" style="width:190px;" placeholder="🔍 CSC ID / VLE / Mobile..." oninput="renderAll()">
+        <button class="btn bw" onclick="resetFilters()">↺ Reset</button>
+        <button class="btn bd" onclick="resetToOriginalData()" title="Restore original 64 rows">🗑️ Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPTURE AREA -->
+  <div class="wrap" id="captureArea">
+    <div class="hdr">
+      <div>
+        <h1 id="reportHeading">CSC AP – IRCTC HIGH-VALUE DROP VLE CALLING REMARKS REPORT</h1>
+        <p id="reportSub">FY 2025-26 High-Performers (50+ Txns) Dropped in FY 2026-27 | AMC Plan Not Active Follow-Up</p>
+      </div>
+      <div class="hdr-r">
+        <div class="hbadge" id="scopeBadge">📋 All Andhra Pradesh (64 VLEs)</div>
+        <div class="hdate" id="dateBadge">Generated on: --</div>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kgrid" id="kpiGrid"></div>
+
+    <!-- CALL STATUS / REMARKS CATEGORY STRIP -->
+    <div class="cat-bar" id="catBar"></div>
+
+    <!-- TAB 1: DETAILED CALLING REMARKS ENTRY TABLE -->
+    <div id="entrySection">
+      <div class="tscroll" id="entryScroll">
+        <table id="entryTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>DM NAME</th>
+              <th>NEW DISTRICT</th>
+              <th>CSC ID</th>
+              <th>IRCTC ID</th>
+              <th>VLE NAME</th>
+              <th>MOBILE</th>
+              <th>FY 25-26</th>
+              <th>FY 26-27</th>
+              <th>IRCTC STATUS</th>
+              <th>CALL STATUS</th>
+              <th>STATE TEAM REMARKS</th>
+            </tr>
+          </thead>
+          <tbody id="entryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: DM-WISE SUMMARY TABLE -->
+    <div id="summarySection" style="display:none;">
+      <div class="tscroll" id="summaryScroll">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="text-align:left;padding-left:12px;">DM / EMPLOYEE NAME</th>
+              <th style="text-align:left;padding-left:10px;">DISTRICTS</th>
+              <th>TOTAL VLES</th>
+              <th>ACTIVE</th>
+              <th>INACTIVE</th>
+              <th>FY 25-26 TXNS</th>
+              <th>FY 26-27 TXNS</th>
+              <th>REMARKS FILLED</th>
+              <th>PENDING</th>
+              <th>COMPLETION %</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+          <tfoot id="summaryFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>💡 Auto-Saved in Browser | Click "📥 Colorful Excel" for styled 2-sheet Excel & "📸 Summary / Remarks Image" for WhatsApp PNG.</span>
+      <span>CSC Andhra Pradesh Travel Team | Chandra Sekhara Babu</span>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    var STORAGE_KEY = "cscApCallingRemarks_v1";
+    var activeTab = "entry";
+
+    var QUICK_REMARKS = [
+      "",
+      "Will Activate / Start Booking Soon",
+      "AMC Renewal Informed - Will Pay Soon",
+      "Blocked Due to no Physical Verification and EKYC",
+      "Password / Dongle / Technical Issue",
+      "Using Other Portal / Low Demand",
+      "Shop Closed / Not Interested in IRCTC",
+      "Not Responding / Switched Off",
+      "Call Back Requested Later",
+      "Wrong Number / Mobile Not Available"
+    ];
+
+    // Pre-loaded 64 VLEs from AP calling remarks.xlsx (Sheet1)
+    // Format: [csc, irctc, oldDist, newDist, vleName, mobile, email, createDate, fy2526, fy2627, amc, irctcStatus, dmName, remark]
+    var INITIAL_ROWS = [
+      ["579076670018","WCSCEGL22308","VIZIANAGARAM","Vizianagaram","GORLESANKARARAO","9849268267","srisaionlineservices02@gmail.com","2022-06-02",290,3,"Plan not active","Active","Chukka Koteeswara Rao",""],
+      ["513276760014","WCSCEG390269","KURNOOL","Nandyal","SHAIK JANNATUL","8886506066","manha.csc@gmail.com","2025-01-31",241,9,"Plan not active","Active","Vaduguru Keshava",""],
+      ["664453770014","WCSCEGL116396","Visakhapatnam","Anakapalle","BODDETIGANAPATHI","9121397967","sridoondikasolutions13@gmail.com","2022-06-02",200,3,"Plan not active","Active","Allu Jagadeesh",""],
+      ["583821540018","WCSCEGL26600","KURNOOL","Nandyal","SHAIKSHAVALISUNNY","8106669474","shabanacsc1991@gmail.com","2022-06-02",167,3,"Plan not active","Active","Vaduguru Keshava",""],
+      ["266451240012","WCSCEGL185148","WEST GODAVARI","West Godavari","PENNADAHARITHA","6309108680","harithapennada@gmail.com","2022-06-02",166,0,"Plan not active","Inactive","Eerla Hema Sekhar",""],
+      ["532154500015","WCSCEGL77013","KURNOOL","Kurnool","SHAIKMOHAMMEDRAFI","9494506970","agentirctcalur@gmail.com","2022-06-02",156,4,"Plan not active","Active","Vaduguru Keshava",""],
+      ["159248340015","WCSCEGL83235","KRISHNA","NTR","PASUPULETIVENKATADURGAKOTESWARARAO","8367724724","pasupule351@digimail.in","2022-06-02",124,0,"Plan not active","Inactive","Mohammed Baji Shaheed",""],
+      ["272677260018","WCSCEG348676","Y.S.R.","YSR Kadapa","NARENDRANATHAREDDY","9440705774","saralaalavalapati@gmail.com","2023-06-27",119,0,"Plan not active","Inactive","Siga Subramanyam",""],
+      ["411144550014","WCSCEG351973","Krishna","Krishna","PATCHIGOLLACHANDRA","7013594686","sainetpedana55@gmail.com","2023-08-18",112,8,"Plan not active","Active","Premavathi Penumacha",""],
+      ["446154270017","WCSCEGL91147","Y.S.R.","YSR Kadapa","SHAIKAHMADRABBANI","9491212138","sana.utiitsl@gmail.com","2022-06-02",108,9,"Plan not active","Active","Siga Subramanyam",""],
+      ["635777730013","WCSCEG383340","GUNTUR","Bapatla","MADDULA","9493927485","venkataip32@rediffmail.com","2024-11-14",105,3,"Plan not active","Active","Maddu Vandanam",""],
+      ["153949530013","WCSCEGL101938","Ananthapur","Anantapur","ESKALANAGARJUNA","7382323357","tulasibrundavan3@gmail.com","2022-06-02",98,8,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["437929380017","WCSCEG365133","VIZIANAGARAM","Parvathipuram Manyam","BURLI","9491503062","efriendsolutions@gmail.com","2024-02-17",95,5,"Plan not active","Active","Chukka Koteeswara Rao",""],
+      ["314257770018","WCSCEG401020","Visakhapatnam","Anakapalle","SIVA","9440415828","sivakrishna.b125@gmail.com","2025-06-28",95,1,"Plan not active","Active","Allu Jagadeesh",""],
+      ["351421530010","WCSCEGL114185","KURNOOL","Nandyal","JILLELLAMEGHASHYAM","8096093904","abburiammaji@gmail.com","2022-06-02",89,4,"Plan not active","Active","Vaduguru Keshava",""],
+      ["364364730016","WCSCEG361723","GUNTUR","Guntur","PRAVEEN","9492560016","kancharlapraveenkumar@hotmail.com","2024-01-09",89,4,"Plan not active","Active","Shaik Roshan Zameer",""],
+      ["473144120015","WCSCEG338980","Ananthapur","Anantapur","OBULAGARI","8886737875","slnsnetcafe@gmail.com","2023-01-11",83,3,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["616517410010","WCSCEG342568","CHITTOOR","Chittoor","Y","","genuine24757@gmail.com","2023-03-14",77,4,"Plan not active","Active","D Sathish Kumar",""],
+      ["623534720018","WCSCEGL182526","EAST GODAVARI","Kakinada","YENDAMURISOMASEKHAR","9912336320","netcentermadhavapatnam@gmail.com","2022-06-02",76,9,"Plan not active","Active","Dangeti Vijaya Krishna",""],
+      ["431441330018","WCSCEG345749","West Godavari","West Godavari","NARESH","8074747174","vamsinareshreddy@gmail.com","2023-05-15",74,2,"Plan not active","Active","Eerla Hema Sekhar",""],
+      ["233636470016","WCSCEG333944","Visakhapatnam","Visakhapatnam","VINAYKUMARKOTTAKOTA","9347844696","PRINTOUTSPLS@GMAIL.COM","2022-01-14",74,1,"Plan not active","Active","B Santosh Kumar",""],
+      ["635533640012","WCSCEG397429","WEST GODAVARI","West Godavari","YERRAMSETTY","8333031122","devarapupavani45@gmail.com","2025-04-30",73,6,"Plan not active","Active","Eerla Hema Sekhar",""],
+      ["422221130019","WCSCEG348472","SRIKAKULAM","Srikakulam","AMARENDRA","8500250823","irctc.3432@gmail.com","2023-06-22",72,10,"Plan not active","Active","Venkatesh Gotta",""],
+      ["195252320010","WCSCEG253733","WEST GODAVARI","East Godavari","VATTURIHARIPRASANNA","9494545577","vass859014@gmail.com","2022-08-22",72,4,"Plan not active","Active","Chandrasekhar Satya Aditya Ivaturi",""],
+      ["235257370010","WCSCEG373636","KRISHNA","NTR","SAI","9494667515","sairamyatadikamalla@gmail.com","2024-06-14",72,4,"Plan not active","Active","Mohammed Baji Shaheed",""],
+      ["214431460012","WCSCEG257607","KRISHNA","Eluru","NAGAVENKATASYAMALARAOGUPTANUKALA","9553844445","nguptamsc@gmail.com","2022-08-22",69,8,"Plan not active","Active","Rajiv Garikipudi",""],
+      ["341462340011","WCSCEG384657","KRISHNA","Krishna","VALLARAPU","8096230545","vallarapuanil@yahoo.com","2024-12-04",67,0,"Plan not active","Inactive","Premavathi Penumacha","Blocked Due to no Physical Verification and EKYC"],
+      ["655766220018","WCSCEG379207","EAST GODAVARI","East Godavari","BELLAMKONDA","7569014699","prasasthabellamkonda@gmail.com","2024-09-13",66,1,"Plan not active","Active","Chandrasekhar Satya Aditya Ivaturi",""],
+      ["535516240016","WCSCEG351414","Prakasam","Bapatla","POTTI","9441617603","cscchiralanagar@gmail.com","2023-08-08",65,10,"Plan not active","Active","Maddu Vandanam",""],
+      ["227612150015","WCSCEG335099","GUNTUR","Guntur","THOKALASATYAPRAKASH","9491949088","srihiranyacommunications@gmail.com","2022-01-14",65,9,"Plan not active","Active","Shaik Roshan Zameer",""],
+      ["211562250013","WCSCEG242296","SRIKAKULAM","Srikakulam","GUDIYASANTOSH","9493905826","gudiyasantosh1999@gmail.com","2022-03-16",65,5,"Plan not active","Active","Venkatesh Gotta",""],
+      ["540984340011","WCSCEGL15564","Ananthapur","Anantapur","PUTULURURAMANJANEYULU","9491532932","vision.visiontechcomputers@gmail.com","2022-06-02",65,5,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["525352410010","WCSCEG378684","WEST GODAVARI","East Godavari","KOLLI","9959790257","arunkumarkolli2@gmail.com","2024-09-07",65,0,"Plan not active","Inactive","Chandrasekhar Satya Aditya Ivaturi",""],
+      ["211652370016","WCSCEG363410","GUNTUR","Guntur","AALA","9505751140","lakshmimanasainternet@gmail.com","2024-01-26",64,3,"Plan not active","Active","Shaik Roshan Zameer",""],
+      ["715223260014","WCSCEG352194","SRIKAKULAM","Parvathipuram Manyam","KIRANKUMAR","6301817743","simhadrimanikumari@gmail.com","2023-08-22",63,3,"Plan not active","Active","Chukka Koteeswara Rao",""],
+      ["275337720016","WCSCEG322503","EAST GODAVARI","East Godavari","REDDIMADHUBABU","9959886767","madhureddi007@gmail.com","2022-03-15",63,0,"Plan not active","Inactive","Chandrasekhar Satya Aditya Ivaturi",""],
+      ["514564250019","WCSCEG372369","PRAKASAM","Prakasam","GOGINENI","9121166344","laxminarayanagogineni7@gmail.com","2024-05-26",61,0,"Plan not active","Inactive","Nelapati Pramod Kumar",""],
+      ["212821540010","WCSCEG301148","PRAKASAM","Prakasam","SHAIKPITTAMALLAMOULALI","9441993991","fan.moulali2310@gmail.com","2022-08-22",60,8,"Plan not active","Active","Nelapati Pramod Kumar",""],
+      ["275775670014","WCSCEG300734","PRAKASAM","Prakasam","KOTTERAMARAO","9030366342","nethajistudiomedarametla@gmail.com","2022-08-22",60,7,"Plan not active","Active","Nelapati Pramod Kumar",""],
+      ["272262460018","WCSCEGL27240","KRISHNA","NTR","MUZABURREHMANMOHAMMAD","9492977357","rehman.dba9@gmail.com","2022-06-02",60,4,"Plan not active","Active","Mohammed Baji Shaheed",""],
+      ["217742310012","WCSCEGL18107","PRAKASAM","Prakasam","CHAVALAKUMAR","8121547677","chrskm2016@gmail.com","2022-06-02",60,2,"Plan not active","Active","Nelapati Pramod Kumar",""],
+      ["256656540015","WCSCEG358208","PRAKASAM","Bapatla","KODA","8019788013","kodaravi23@gmail.com","2023-11-09",59,4,"Plan not active","Active","Maddu Vandanam",""],
+      ["582220970018","WCSCEG354466","KRISHNA","NTR","TADISETTI","7095035485","ultranetcentre@gmail.com","2023-09-18",59,2,"Plan not active","Active","Mohammed Baji Shaheed",""],
+      ["413339100014","WCSCEGL122810","GUNTUR","Guntur","GRANDHIDEVICHANDANA","9963204782","mastercvv1975@gmail.com","2022-06-02",59,0,"Plan not active","Inactive","Shaik Roshan Zameer",""],
+      ["792647110015","WCSCEGL16780","RANGA REDDY","RANGA REDDY","RANGASRAOBHOGADI","9392486347","brsrao26@gmail.com","2022-06-21",58,1,"Plan not active","Active","Unassigned",""],
+      ["641545070011","WCSCEGL187307","Y.S.R.","YSR Kadapa","SHAIKSANDHANI","8500880751","malikservice786@gmail.com","2022-06-02",58,0,"Plan not active","Inactive","Siga Subramanyam",""],
+      ["567351770018","WCSCEGL106227","WEST GODAVARI","Eluru","SAISURYAKUMARCHIPPADA","9154638898","chippadasuryakumar9397@gmail.com","2022-06-02",56,7,"Plan not active","Active","Rajiv Garikipudi",""],
+      ["523617440010","WCSCEG365572","EAST GODAVARI","Konaseema","PAMPANA","9640949576","ssvcsceseva@gmail.com","2024-02-20",56,3,"Plan not active","Active","Kothapalli Phani Sai Deepak",""],
+      ["233113510018","WCSCEG348881","GUNTUR","Palnadu","BEEKUNAIK","9347550497","naikdigisevapay@gmail.com","2023-06-30",55,9,"Plan not active","Active","Kakumanu Raviteja",""],
+      ["136435740010","WCSCEG367246","VIZIANAGARAM","Vizianagaram","KELLA","6300120903","tanujakella2005@gmail.com","2024-03-14",55,8,"Plan not active","Active","Chukka Koteeswara Rao",""],
+      ["434345460014","WCSCEGL25929","Ananthapur","Anantapur","NAGARAMSUBRAMANYAMACHARI","9948404606","subbulucky9669@gmail.com","2022-06-02",55,7,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["155157250017","WCSCEGL123390","WEST GODAVARI","Eluru","VIKRAMTIPPA","9908167989","vkserviceskomarru@gmail.com","2022-06-02",55,2,"Plan not active","Active","Rajiv Garikipudi",""],
+      ["625747260011","WCSCEG385604","EAST GODAVARI","Kakinada","VEERA VENKATA","9493326130","attemrajesh11@gmail.com","2024-12-13",53,6,"Plan not active","Active","Dangeti Vijaya Krishna",""],
+      ["637676310013","WCSCEGL57792","KRISHNA","NTR","DONDAPATIVIJAYARAJ","7799992217","vrajd7071@gmail.com","2022-06-02",53,5,"Plan not active","Active","Mohammed Baji Shaheed",""],
+      ["372742370011","WCSCEG397371","Visakhapatnam","Anakapalle","PRAGADA","9951956804","bscspragada88@gmail.com","2025-04-29",53,4,"Plan not active","Active","Allu Jagadeesh",""],
+      ["631331620019","WCSCEG341520","KRISHNA","NTR","OLLA","7995640459","luckygroup11222@gmail.com","2023-02-21",53,0,"Plan not active","Inactive","Mohammed Baji Shaheed",""],
+      ["242472150013","WCSCEGL194504","Sri Potti Sriramulu Nellore","SPSR Nellore","NELLOREGOPI","9491340129","nelloregopi@gmail.com","2022-06-02",52,10,"Plan not active","Active","Sai Teja Suri",""],
+      ["721373470017","WCSCEGL150406","PRAKASAM","Prakasam","PALAPARTHYADAM","7989996901","isrealcsccomputers@gmail.com","2022-06-02",52,9,"Plan not active","Active","Nelapati Pramod Kumar",""],
+      ["762161710013","WCSCEGL67385","Ananthapur","Anantapur","SATRASALASUSHMA","7799699392","sushma.satrasala@gmail.com","2022-06-02",51,2,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["527653410015","WCSCEG389918","EAST GODAVARI","Kakinada","PURAMSETTI","9030832907","ayyappacommunication90@gmail.com","2025-01-27",50,10,"Plan not active","Active","Dangeti Vijaya Krishna",""],
+      ["364141670011","WCSCEGL196257","GUNTUR","Guntur","YEDUKONDALUPRASADCHALLA","9392035165","bsp123143@gmail.com","2022-06-02",50,5,"Plan not active","Active","Shaik Roshan Zameer",""],
+      ["661121230017","WCSCEG379977","Visakhapatnam","Visakhapatnam","SIMHADRI","9553060323","simhadri0603@gmail.com","2024-09-21",50,5,"Plan not active","Active","B Santosh Kumar",""],
+      ["357354610010","WCSCEG405085","Ananthapur","Anantapur","SUTRAYA","8142565146","praveenonlineservicescsc@gmail.com","2025-09-12",50,3,"Plan not active","Active","Golla Pandu Rangaiah",""],
+      ["323625750017","WCSCEG390949","SPSR NELLORE","SPSR Nellore","CHERUKURI","9502303719","cherukurinazeerbasha99@gmail.com","2025-02-08",50,1,"Plan not active","Active","Sai Teja Suri",""]
+    ];
+
+    var rowsData = [];
+
+    function $(id){return document.getElementById(id);}
+    function esc(s){
+      var a = String.fromCharCode(38);
+      return String(s == null ? "" : s)
+        .replace(/&/g, a + "amp;")
+        .replace(/</g, a + "lt;")
+        .replace(/>/g, a + "gt;")
+        .replace(/"/g, a + "quot;");
+    }
+    function cleanId(v){return v==null?"":(typeof v==="number"?Math.round(v).toString():String(v).trim());}
+    function todayStr(){var d=new Date();return("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear();}
+
+    function buildDefaultRows(){
+      return INITIAL_ROWS.map(function(a){
+        var rem = a[13] || "";
+        var st = rem ? (rem.toLowerCase().indexOf("block")>-1 ? "Blocked" : "Connected") : "Pending";
+        return {
+          csc: a[0], irctc: a[1], oldDist: a[2], newDist: a[3], vle: a[4], mob: a[5],
+          email: a[6], cdate: a[7], fy2526: a[8], fy2627: a[9], amc: a[10],
+          irctcStatus: a[11], dm: a[12], callStatus: st, remark: rem, updatedOn: rem ? "Pre-filled" : ""
+        };
+      });
+    }
+
+    function saveLocal(){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(rowsData)); }catch(e){}
+    }
+
+    function loadLocal(){
+      try{
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){
+          var parsed = JSON.parse(raw);
+          if(Array.isArray(parsed) && parsed.length > 0){ rowsData = parsed; return; }
+        }
+      }catch(e){}
+      rowsData = buildDefaultRows();
+    }
+
+    function populateFilters(){
+      var dmMap = {}, distMap = {};
+      for(var i=0;i<rowsData.length;i++){
+        dmMap[rowsData[i].dm || "Unassigned"] = 1;
+        distMap[rowsData[i].newDist || "Unassigned"] = 1;
+      }
+      var dms = Object.keys(dmMap).sort(), dists = Object.keys(distMap).sort();
+      var prevDm = $("dmFilter").value, prevDist = $("distFilter").value;
+
+      var dh = '<option value="ALL">All DMs (' + dms.length + ')</option>';
+      for(var j=0;j<dms.length;j++) dh += '<option value="' + esc(dms[j]) + '">' + esc(dms[j]) + '</option>';
+      $("dmFilter").innerHTML = dh;
+      if(dmMap[prevDm]) $("dmFilter").value = prevDm;
+
+      var ds = '<option value="ALL">All Districts (' + dists.length + ')</option>';
+      for(var k=0;k<dists.length;k++) ds += '<option value="' + esc(dists[k]) + '">' + esc(dists[k]) + '</option>';
+      $("distFilter").innerHTML = ds;
+      if(distMap[prevDist]) $("distFilter").value = prevDist;
+    }
+
+    function switchTab(t){
+      activeTab = t;
+      $("tabEntryBtn").className = "tab-btn" + (t==="entry" ? " active" : "");
+      $("tabSummaryBtn").className = "tab-btn" + (t==="summary" ? " active" : "");
+      $("entrySection").style.display = t==="entry" ? "block" : "none";
+      $("summarySection").style.display = t==="summary" ? "block" : "none";
+    }
+
+    function getFilteredRows(){
+      var dm = $("dmFilter").value, dist = $("distFilter").value;
+      var ist = $("irctcStatusFilter").value, remf = $("remFilter").value;
+      var q = ($("searchBox").value || "").trim().toLowerCase();
+      var out = [];
+      for(var i=0;i<rowsData.length;i++){
+        var r = rowsData[i];
+        if(dm!=="ALL" && r.dm!==dm) continue;
+        if(dist!=="ALL" && r.newDist!==dist) continue;
+        if(ist!=="ALL" && r.irctcStatus!==ist) continue;
+        var hasRem = (r.remark||"").trim().length > 0;
+        if(remf==="PENDING" && hasRem) continue;
+        if(remf==="FILLED" && !hasRem) continue;
+        if(q){
+          var hay = (r.csc+" "+r.irctc+" "+r.vle+" "+r.mob+" "+r.dm+" "+r.newDist+" "+r.remark).toLowerCase();
+          if(hay.indexOf(q)===-1) continue;
+        }
+        out.push({r:r, idx:i});
+      }
+      return out;
+    }
+
+    function renderAll(){
+      var items = getFilteredRows();
+      var total = items.length, filled = 0, act = 0, inact = 0, t25 = 0, t26 = 0;
+      var stCnt = {Connected:0, NotReachable:0, Blocked:0, Pending:0};
+
+      for(var i=0;i<items.length;i++){
+        var r = items[i].r;
+        if((r.remark||"").trim().length > 0) filled++;
+        if(r.irctcStatus==="Active") act++; else inact++;
+        t25 += (parseInt(r.fy2526,10)||0);
+        t26 += (parseInt(r.fy2627,10)||0);
+        if(stCnt[r.callStatus]!==undefined) stCnt[r.callStatus]++; else stCnt.Pending++;
+      }
+      var pend = total - filled;
+      var pct = total ? Math.round((filled/total)*100) : 0;
+
+      $("tabEntryBtn").innerText = "📋 Calling Remarks Entry (" + total + ")";
+      var dmSel = $("dmFilter").value, distSel = $("distFilter").value;
+      var scopeTxt = dmSel!=="ALL" ? ("👤 DM: " + dmSel + " (" + total + " VLEs)") : (distSel!=="ALL" ? ("📍 District: " + distSel + " (" + total + " VLEs)") : ("📋 All Andhra Pradesh (" + total + " VLEs)"));
+      $("scopeBadge").innerText = scopeTxt;
+
+      $("kpiGrid").innerHTML =
+        '<div class="kcard kb"><span class="klbl">Total Target VLEs</span><span class="kval" style="color:#164e63;">' + total + '</span><span class="ksub">Active: ' + act + ' | Inactive: ' + inact + '</span></div>' +
+        '<div class="kcard kg"><span class="klbl">Remarks Collected</span><span class="kval" style="color:#15803d;">' + filled + ' / ' + total + '</span><span class="ksub">' + pct + '% Completed</span></div>' +
+        '<div class="kcard kr"><span class="klbl">Pending Follow-Up</span><span class="kval" style="color:#b91c1c;">' + pend + '</span><span class="ksub">Yet to collect remarks</span></div>' +
+        '<div class="kcard kgo"><span class="klbl">Txns Drop (FY 25-26 → 26-27)</span><span class="kval" style="color:#7c4a12;">' + t25.toLocaleString("en-IN") + ' → ' + t26.toLocaleString("en-IN") + '</span><span class="ksub">AMC Status: Plan Not Active</span></div>';
+
+      $("catBar").innerHTML =
+        '<span class="cat-t">📞 CALL STATUS SUMMARY:</span>' +
+        '<span class="cat-p">✅ Connected: ' + stCnt.Connected + '</span>' +
+        '<span class="cat-p">📵 Not Reachable: ' + stCnt.NotReachable + '</span>' +
+        '<span class="cat-p">🚫 Blocked/Closed: ' + stCnt.Blocked + '</span>' +
+        '<span class="cat-p">🔴 Pending: ' + stCnt.Pending + '</span>' +
+        '<span class="cat-p hi">Progress: ' + pct + '%</span>';
+
+      renderEntryTable(items);
+      renderSummaryTable(items);
+    }
+
+    function renderEntryTable(items){
+      var tb = $("entryBody");
+      if(!items.length){
+        tb.innerHTML = '<tr><td colspan="12" style="padding:28px;color:var(--m);font-weight:800;">No VLEs match the current filter.</td></tr>';
+        return;
+      }
+
+      var qOptsBase = QUICK_REMARKS.map(function(q){
+        return '<option value="' + esc(q) + '">' + (q ? esc(q) : '-- Select Quick Remark --') + '</option>';
+      }).join("");
+
+      var h = "";
+      for(var i=0;i<items.length;i++){
+        var r = items[i].r, g = items[i].idx;
+        var hasRem = (r.remark||"").trim().length > 0;
+        var mobHtml = r.mob
+          ? ('<a class="mob-link" href="tel:' + esc(r.mob) + '">' + esc(r.mob) + '</a><a class="wa-mini" target="_blank" href="https://wa.me/91' + esc(r.mob) + '">WA</a>')
+          : '<span class="badge b-pend">Missing</span>';
+        var csBadgeCls = r.callStatus==="Connected"?"b-conn":(r.callStatus==="NotReachable"?"b-nr":(r.callStatus==="Blocked"?"b-blk":"b-pend"));
+        var csLabel = r.callStatus==="NotReachable"?"Not Reachable":(r.callStatus==="Blocked"?"Blocked/Closed":r.callStatus);
+
+        h += '<tr class="' + (hasRem ? 'row-done' : 'row-pend') + '">' +
+          '<td>' + (i+1) + '</td>' +
+          '<td class="tl" style="font-weight:800;color:var(--fd);min-width:140px;">' + esc(r.dm) + '</td>' +
+          '<td class="nw">' + esc(r.newDist) + '</td>' +
+          '<td class="mono nw" style="color:#164e63;">' + esc(r.csc) + '</td>' +
+          '<td class="mono nw" style="color:#7c4a12;">' + esc(r.irctc) + '</td>' +
+          '<td class="tl" style="font-weight:800;min-width:135px;max-width:190px;">' + esc(r.vle) + '</td>' +
+          '<td class="nw">' + mobHtml + '</td>' +
+          '<td style="font-weight:900;color:var(--fd);">' + r.fy2526 + '</td>' +
+          '<td class="' + (r.fy2627===0 ? 'z0' : 'mid') + '">' + r.fy2627 + '</td>' +
+          '<td><span class="badge ' + (r.irctcStatus==="Active" ? 'b-act' : 'b-inact') + '">' + esc(r.irctcStatus) + '</span></td>' +
+          '<td>' +
+            '<select class="c-sel st-' + esc(r.callStatus) + '" onchange="updCallStatus(' + g + ',this.value)">' +
+              '<option value="Pending"' + (r.callStatus==="Pending"?' selected':'') + '>🔴 Pending</option>' +
+              '<option value="Connected"' + (r.callStatus==="Connected"?' selected':'') + '>✅ Connected</option>' +
+              '<option value="NotReachable"' + (r.callStatus==="NotReachable"?' selected':'') + '>📵 Not Reachable</option>' +
+              '<option value="Blocked"' + (r.callStatus==="Blocked"?' selected':'') + '>🚫 Blocked / Closed</option>' +
+            '</select>' +
+            '<span class="rem-print"><span class="badge ' + csBadgeCls + '">' + esc(csLabel) + '</span></span>' +
+          '</td>' +
+          '<td class="tl">' +
+            '<select class="q-sel" onchange="applyQuickRemark(' + g + ',this.value)">' + qOptsBase + '</select>' +
+            '<input type="text" class="rem-inp ' + (hasRem ? 'filled' : '') + '" value="' + esc(r.remark) + '" placeholder="Type State Team Remark..." onchange="updRemark(' + g + ',this.value)">' +
+            '<div class="rem-print" style="color:' + (hasRem ? '#14532d' : '#b91c1c') + ';">' + (hasRem ? esc(r.remark) : 'Pending') + '</div>' +
+          '</td>' +
+        '</tr>';
+      }
+      tb.innerHTML = h;
+    }
+
+    function renderSummaryTable(items){
+      var map = {};
+      for(var i=0;i<items.length;i++){
+        var r = items[i].r, dm = r.dm || "Unassigned";
+        if(!map[dm]) map[dm] = {dm:dm, dists:{}, total:0, act:0, inact:0, t25:0, t26:0, filled:0};
+        map[dm].dists[r.newDist] = 1;
+        map[dm].total++;
+        if(r.irctcStatus==="Active") map[dm].act++; else map[dm].inact++;
+        map[dm].t25 += (parseInt(r.fy2526,10)||0);
+        map[dm].t26 += (parseInt(r.fy2627,10)||0);
+        if((r.remark||"").trim().length > 0) map[dm].filled++;
+      }
+
+      var arr = Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){
+        return b.total - a.total || a.dm.localeCompare(b.dm);
+      });
+
+      var tb = $("summaryBody"), tf = $("summaryFoot");
+      if(!arr.length){
+        tb.innerHTML = '<tr><td colspan="12" style="padding:25px;color:var(--m);font-weight:800;">No data available.</td></tr>';
+        tf.innerHTML = ""; return;
+      }
+
+      var gt = {tot:0, act:0, inact:0, t25:0, t26:0, fil:0, pend:0}, h = "";
+      for(var j=0;j<arr.length;j++){
+        var d = arr[j], pend = d.total - d.filled, pct = d.total ? Math.round((d.filled/d.total)*100) : 0;
+        gt.tot+=d.total; gt.act+=d.act; gt.inact+=d.inact; gt.t25+=d.t25; gt.t26+=d.t26; gt.fil+=d.filled; gt.pend+=pend;
+        var filCls = d.filled===0 ? "z0" : (d.filled===d.total ? "hit" : "mid");
+        var stBadge = d.filled===d.total ? '<span class="badge b-conn">✅ DONE</span>' : (d.filled===0 ? '<span class="badge b-pend">🔴 PENDING</span>' : '<span class="badge b-nr">⚠️ WIP</span>');
+        h += '<tr>' +
+          '<td>' + (j+1) + '</td>' +
+          '<td class="tl" style="font-weight:800;color:var(--fd);padding-left:12px;">' + esc(d.dm) + '</td>' +
+          '<td class="tl" style="color:var(--m);padding-left:10px;">' + esc(Object.keys(d.dists).sort().join(", ")) + '</td>' +
+          '<td style="font-weight:900;">' + d.total + '</td>' +
+          '<td style="color:#15803d;font-weight:800;">' + d.act + '</td>' +
+          '<td class="' + (d.inact>0 ? 'z0' : '') + '">' + d.inact + '</td>' +
+          '<td style="font-weight:800;">' + d.t25.toLocaleString("en-IN") + '</td>' +
+          '<td style="font-weight:800;color:#164e63;">' + d.t26.toLocaleString("en-IN") + '</td>' +
+          '<td class="' + filCls + '">' + d.filled + '</td>' +
+          '<td style="color:' + (pend>0 ? '#b91c1c' : '#15803d') + ';font-weight:900;">' + pend + '</td>' +
+          '<td class="' + filCls + '">' + pct + '%</td>' +
+          '<td>' + stBadge + '</td>' +
+        '</tr>';
+      }
+      tb.innerHTML = h;
+
+      var gPct = gt.tot ? Math.round((gt.fil/gt.tot)*100) : 0;
+      tf.innerHTML = '<tr class="trow">' +
+        '<td colspan="3" class="tlbl">GRAND TOTAL (' + arr.length + ' DMs)</td>' +
+        '<td style="color:#e6c885!important;">' + gt.tot + '</td>' +
+        '<td style="color:#4ade80!important;">' + gt.act + '</td>' +
+        '<td style="color:#f87171!important;">' + gt.inact + '</td>' +
+        '<td style="color:#e6c885!important;">' + gt.t25.toLocaleString("en-IN") + '</td>' +
+        '<td style="color:#7dd3fc!important;">' + gt.t26.toLocaleString("en-IN") + '</td>' +
+        '<td style="color:#4ade80!important;">' + gt.fil + '</td>' +
+        '<td style="color:#f87171!important;">' + gt.pend + '</td>' +
+        '<td style="color:#e6c885!important;">' + gPct + '%</td>' +
+        '<td>--</td>' +
+      '</tr>';
+    }
+
+    function updCallStatus(idx, val){
+      if(!rowsData[idx]) return;
+      rowsData[idx].callStatus = val;
+      rowsData[idx].updatedOn = todayStr();
+      saveLocal(); renderAll();
+      showToast("✅ Status saved: " + rowsData[idx].vle);
+    }
+
+    function applyQuickRemark(idx, val){
+      if(!rowsData[idx] || !val) return;
+      rowsData[idx].remark = val;
+      rowsData[idx].updatedOn = todayStr();
+      var low = val.toLowerCase();
+      if(low.indexOf("block")>-1 || low.indexOf("closed")>-1) rowsData[idx].callStatus = "Blocked";
+      else if(low.indexOf("not responding")>-1 || low.indexOf("wrong")>-1) rowsData[idx].callStatus = "NotReachable";
+      else rowsData[idx].callStatus = "Connected";
+      saveLocal(); renderAll();
+      showToast("✅ Remark saved for " + rowsData[idx].vle);
+    }
+
+    function updRemark(idx, val){
+      if(!rowsData[idx]) return;
+      var txt = (val || "").trim();
+      rowsData[idx].remark = txt;
+      rowsData[idx].updatedOn = txt ? todayStr() : "";
+      if(txt && rowsData[idx].callStatus === "Pending") rowsData[idx].callStatus = "Connected";
+      if(!txt) rowsData[idx].callStatus = "Pending";
+      saveLocal(); renderAll();
+      showToast("✅ Remark saved!");
+    }
+
+    // UPLOAD ANY CALLING REMARKS EXCEL
+    function handleExcelUpload(e){
+      var f = e.target.files[0]; if(!f) return;
+      if(typeof XLSX==="undefined"){showToast("❌ Excel library loading..."); e.target.value=""; return;}
+      var rd = new FileReader();
+      rd.onload = function(ev){
+        try{
+          var wb = XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
+          var shName = wb.SheetNames[0];
+          for(var s=0;s<wb.SheetNames.length;s++){
+            var low = wb.SheetNames[s].toLowerCase();
+            if(low.indexOf("sheet1")>-1 || low.indexOf("remark")>-1 || low.indexOf("calling")>-1){ shName = wb.SheetNames[s]; break; }
+          }
+          var rows = XLSX.utils.sheet_to_json(wb.Sheets[shName], {header:1, defval:"", raw:true});
+          if(!rows || rows.length < 2){ showToast("❌ Empty Excel!"); return; }
+          var hdr = rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,""); });
+          function fc(ps, fb){ for(var p=0;p<ps.length;p++) for(var c=0;c<hdr.length;c++) if(hdr[c]===ps[p]||hdr[c].indexOf(ps[p])>-1) return c; return fb; }
+          var iCsc=fc(["cscid"],0), iIr=fc(["irctcagentid","irctcid","userid"],1), iOd=fc(["olddistrict"],3), iNd=fc(["newdistrict","district"],4);
+          var iVle=fc(["vlename","name"],5), iMob=fc(["mobile","phone"],6), iEm=fc(["email"],7), iCd=fc(["creationdate"],9);
+          var i25=fc(["fy202526","2526","lastyear"],16), i26=fc(["fy202627","2627","thisyear"],17), iAmc=fc(["irctcamc","amc"],18);
+          var iSt=fc(["irctcstatus","status"],28), iRem=fc(["stateteamremarks","remarks"],29), iEmp=fc(["employeename","dmname"],31), iCs=fc(["callstatus"],-1);
+
+          var loaded = [];
+          for(var i=1;i<rows.length;i++){
+            var r = rows[i]; if(!r || !r.length) continue;
+            var csc = cleanId(r[iCsc]), vle = String(r[iVle]||"").trim();
+            if(!csc && !vle) continue;
+            if(vle.toUpperCase().indexOf("TOTAL")>-1) continue;
+            var rem = iRem>-1 ? String(r[iRem]||"").trim() : "";
+            var cs = iCs>-1 && r[iCs] ? String(r[iCs]).trim() : (rem ? (rem.toLowerCase().indexOf("block")>-1?"Blocked":"Connected") : "Pending");
+            var nd = iNd>-1 ? String(r[iNd]||"").trim() : "";
+            var od = iOd>-1 ? String(r[iOd]||"").trim() : "";
+            loaded.push({
+              csc: csc, irctc: iIr>-1?String(r[iIr]||"").trim():"", oldDist: od, newDist: nd||od||"Unassigned",
+              vle: vle, mob: iMob>-1?cleanId(r[iMob]):"", email: iEm>-1?String(r[iEm]||"").trim():"",
+              cdate: iCd>-1?String(r[iCd]||"").slice(0,10):"", fy2526: i25>-1?(parseInt(r[i25],10)||0):0,
+              fy2627: i26>-1?(parseInt(r[i26],10)||0):0, amc: iAmc>-1?(String(r[iAmc]||"").trim()||"Plan not active"):"Plan not active",
+              irctcStatus: iSt>-1?(String(r[iSt]||"").trim()||"Active"):"Active",
+              dm: iEmp>-1?(String(r[iEmp]||"").trim()||"Unassigned"):"Unassigned",
+              callStatus: cs, remark: rem, updatedOn: rem ? todayStr() : ""
+            });
+          }
+          if(!loaded.length){ showToast("❌ No valid VLE rows found!"); return; }
+          rowsData = loaded;
+          saveLocal(); populateFilters(); renderAll();
+          showToast("✅ Loaded " + loaded.length + " VLE rows from " + f.name);
+        }catch(err){ showToast("❌ Upload error: " + err.message); }
+        finally{ e.target.value = ""; }
+      };
+      rd.readAsArrayBuffer(f);
+    }
+
+    // COLORFUL STYLED EXCEL DOWNLOAD (2 SHEETS: Calling_Remarks_Report + DM_Wise_Summary)
+    function downloadColorfulExcel(){
+      if(typeof ExcelJS==="undefined"){ showToast("⏳ Excel styling library loading, wait 2 sec..."); return; }
+      showToast("⏳ Generating Colorful Styled Excel...");
+      var wb = new ExcelJS.Workbook();
+      wb.creator = "Chandra Sekhara Babu - CSC AP Travel";
+      wb.created = new Date();
+
+      var thinBd = {
+        top:{style:"thin",color:{argb:"FFD5CFBE"}}, left:{style:"thin",color:{argb:"FFD5CFBE"}},
+        right:{style:"thin",color:{argb:"FFD5CFBE"}}, bottom:{style:"thin",color:{argb:"FFD5CFBE"}}
+      };
+
+      // SHEET 1: Calling_Remarks_Report
+      var ws1 = wb.addWorksheet("Calling_Remarks_Report", {views:[{state:"frozen",ySplit:2}]});
+      ws1.mergeCells("A1:N1");
+      var t1 = ws1.getCell("A1");
+      t1.value = "CSC ANDHRA PRADESH – IRCTC CALLING REMARKS REPORT (" + todayStr() + ")";
+      t1.fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FF122D22"}};
+      t1.font = {name:"Calibri",size:14,bold:true,color:{argb:"FFE6C885"}};
+      t1.alignment = {vertical:"middle",horizontal:"center"};
+      ws1.getRow(1).height = 30;
+
+      var hdr1 = ["S.No","DM Name","New District","Old District","CSC ID","IRCTC ID","VLE Name","Mobile","FY 25-26","FY 26-27","AMC Status","IRCTC Status","Call Status","State Team Remarks"];
+      var rH1 = ws1.addRow(hdr1); rH1.height = 26;
+      rH1.eachCell(function(c){
+        c.fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FF1B4332"}};
+        c.font = {name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};
+        c.alignment = {vertical:"middle",horizontal:"center"};
+        c.border = {bottom:{style:"medium",color:{argb:"FFC5A059"}},right:{style:"thin",color:{argb:"FF2D5E49"}}};
+      });
+
+      var widths1 = [7,26,18,18,17,17,28,15,11,11,16,13,16,38];
+      for(var i=0;i<rowsData.length;i++){
+        var r = rowsData[i];
+        var csTxt = r.callStatus==="NotReachable"?"Not Reachable":(r.callStatus==="Blocked"?"Blocked/Closed":r.callStatus);
+        var remTxt = (r.remark||"").trim() || "Pending";
+        var rw = ws1.addRow([i+1, r.dm, r.newDist, r.oldDist, r.csc, r.irctc, r.vle, r.mob || "Missing", r.fy2526, r.fy2627, r.amc, r.irctcStatus, csTxt, remTxt]);
+        rw.height = 22;
+        var bg = i%2===0 ? "FFFAF8F2" : "FFF0ECE0";
+
+        (function(rowBg, rowObj, callLbl, remVal){
+          rw.eachCell({includeEmpty:true}, function(c, col){
+            c.border = thinBd;
+            c.fill = {type:"pattern",pattern:"solid",fgColor:{argb:rowBg}};
+            c.font = {name:"Calibri",size:10.5,color:{argb:"FF141A17"}};
+            c.alignment = {vertical:"middle",horizontal:"center"};
+
+            if(col===2 || col===3 || col===4){ c.alignment={vertical:"middle",horizontal:"left",indent:1}; if(col===2) c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FF122D22"}}; }
+            else if(col===5){ c.numFmt="@"; c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FF164E63"}}; }
+            else if(col===6){ c.numFmt="@"; c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FF7C4A12"}}; }
+            else if(col===7){ c.alignment={vertical:"middle",horizontal:"left",indent:1}; c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FF141A17"}}; }
+            else if(col===8){
+              c.numFmt="@";
+              if(!rowObj.mob){ c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFEE2E2"}}; c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FFB91C1C"}}; }
+            }
+            else if(col===9){ c.numFmt="0"; c.font={name:"Calibri",size:10.5,bold:true,color:{argb:"FF122D22"}}; }
+            else if(col===10){
+              c.numFmt="0";
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:rowObj.fy2627===0?"FFFEE2E2":"FFDBEAFE"}};
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:rowObj.fy2627===0?"FFB91C1C":"FF1E40AF"}};
+            }
+            else if(col===12){
+              var isAct = rowObj.irctcStatus==="Active";
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:isAct?"FFDCFCE7":"FFFEE2E2"}};
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:isAct?"FF15803D":"FFB91C1C"}};
+            }
+            else if(col===13){
+              var cf = rowObj.callStatus==="Connected"?"FFBBF7D0":(rowObj.callStatus==="NotReachable"?"FFFEF3C7":(rowObj.callStatus==="Blocked"?"FFF3E8FF":"FFFEE2E2"));
+              var ct = rowObj.callStatus==="Connected"?"FF14532D":(rowObj.callStatus==="NotReachable"?"FF92400E":(rowObj.callStatus==="Blocked"?"FF6B21A8":"FFB91C1C"));
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cf}};
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:ct}};
+            }
+            else if(col===14){
+              c.alignment={vertical:"middle",horizontal:"left",indent:1,wrapText:true};
+              var isFill = remVal !== "Pending";
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:isFill?"FFDCFCE7":"FFFEF2F2"}};
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:isFill?"FF14532D":"FFB91C1C"}};
+            }
+          });
+        })(bg, r, csTxt, remTxt);
+      }
+      ws1.columns = widths1.map(function(w){return {width:w};});
+      ws1.autoFilter = {from:"A2", to:"N2"};
+
+      // SHEET 2: DM_Wise_Summary
+      var ws2 = wb.addWorksheet("DM_Wise_Summary", {views:[{state:"frozen",ySplit:2}]});
+      ws2.mergeCells("A1:K1");
+      var t2 = ws2.getCell("A1");
+      t2.value = "CSC AP – DM-WISE CALLING REMARKS SUMMARY (" + todayStr() + ")";
+      t2.fill = {type:"pattern",pattern:"solid",fgColor:{argb:"FF122D22"}};
+      t2.font = {name:"Calibri",size:14,bold:true,color:{argb:"FFE6C885"}};
+      t2.alignment = {vertical:"middle",horizontal:"center"};
+      ws2.getRow(1).height = 30;
+
+      var hdr2 = ["S.No","DM Name","Districts","Total VLEs","Active","Inactive","FY 25-26 Txns","FY 26-27 Txns","Remarks Filled","Pending","Completion %"];
+      var rH2 = ws2.addRow(hdr2); rH2.height = 26;
+      rH2.eachCell(function(c){
+        c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1B4332"}};
+        c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};
+        c.alignment={vertical:"middle",horizontal:"center"};
+        c.border={bottom:{style:"medium",color:{argb:"FFC5A059"}}};
+      });
+
+      var dmMap = {};
+      for(var k=0;k<rowsData.length;k++){
+        var x = rowsData[k], d = x.dm || "Unassigned";
+        if(!dmMap[d]) dmMap[d] = {dm:d, dists:{}, tot:0, act:0, inact:0, t25:0, t26:0, fil:0};
+        dmMap[d].dists[x.newDist] = 1; dmMap[d].tot++;
+        if(x.irctcStatus==="Active") dmMap[d].act++; else dmMap[d].inact++;
+        dmMap[d].t25 += (parseInt(x.fy2526,10)||0); dmMap[d].t26 += (parseInt(x.fy2627,10)||0);
+        if((x.remark||"").trim().length > 0) dmMap[d].fil++;
+      }
+      var dmArr = Object.keys(dmMap).map(function(k){return dmMap[k];}).sort(function(a,b){return b.tot-a.tot||a.dm.localeCompare(b.dm);});
+      var gTot={tot:0,act:0,inact:0,t25:0,t26:0,fil:0,pend:0};
+
+      for(var m=0;m<dmArr.length;m++){
+        var dm = dmArr[m], pn = dm.tot - dm.fil, pc = dm.tot ? Math.round((dm.fil/dm.tot)*100) : 0;
+        gTot.tot+=dm.tot; gTot.act+=dm.act; gTot.inact+=dm.inact; gTot.t25+=dm.t25; gTot.t26+=dm.t26; gTot.fil+=dm.fil; gTot.pend+=pn;
+        var rw2 = ws2.addRow([m+1, dm.dm, Object.keys(dm.dists).sort().join(", "), dm.tot, dm.act, dm.inact, dm.t25, dm.t26, dm.fil, pn, pc + "%"]);
+        rw2.height = 22;
+        var bg2 = m%2===0 ? "FFFAF8F2" : "FFF0ECE0";
+        (function(rBg, filledCnt, totCnt){
+          rw2.eachCell({includeEmpty:true}, function(c, col){
+            c.border = thinBd;
+            c.fill = {type:"pattern",pattern:"solid",fgColor:{argb:rBg}};
+            c.font = {name:"Calibri",size:10.5,bold:(col===2||col>=9),color:{argb:"FF141A17"}};
+            c.alignment = {vertical:"middle",horizontal:(col===2||col===3)?"left":"center",indent:(col===2||col===3)?1:0};
+            if(col===9 || col===11){
+              var fC = filledCnt===0?"FFFEE2E2":(filledCnt===totCnt?"FFBBF7D0":"FFDBEAFE");
+              var tC = filledCnt===0?"FFB91C1C":(filledCnt===totCnt?"FF14532D":"FF1E40AF");
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:fC}};
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:tC}};
+            } else if(col===10){
+              c.font={name:"Calibri",size:10.5,bold:true,color:{argb:(totCnt-filledCnt)>0?"FFB91C1C":"FF15803D"}};
+            }
+          });
+        })(bg2, dm.fil, dm.tot);
+      }
+
+      var gPc = gTot.tot ? Math.round((gTot.fil/gTot.tot)*100) : 0;
+      var tr = ws2.addRow(["", "GRAND TOTAL (" + dmArr.length + " DMs)", "", gTot.tot, gTot.act, gTot.inact, gTot.t25, gTot.t26, gTot.fil, gTot.pend, gPc + "%"]);
+      tr.height = 26;
+      tr.eachCell(function(c){
+        c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF122D22"}};
+        c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFE6C885"}};
+        c.alignment={vertical:"middle",horizontal:"center"};
+      });
+      ws2.columns = [7,28,28,12,10,10,15,15,15,11,14].map(function(w){return {width:w};});
+
+      wb.xlsx.writeBuffer().then(function(buf){
+        var u = URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+        var a = document.createElement("a");
+        a.href = u; a.download = "AP_IRCTC_Calling_Remarks_Report_" + todayStr() + ".xlsx";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){URL.revokeObjectURL(u);}, 1000);
+        showToast("📥 Colorful 2-Sheet Excel downloaded!");
+      });
+    }
+
+    // DOWNLOAD CRISP PNG IMAGE (SUMMARY OR DETAILED REMARKS TABLE)
+    function downloadReportImage(mode){
+      if(typeof html2canvas==="undefined"){ showToast("⏳ Image library loading..."); return; }
+      var prevTab = activeTab;
+      var targetTab = mode==="summary" ? "summary" : "entry";
+      switchTab(targetTab);
+
+      var btn = mode==="summary" ? $("dlSumImgBtn") : $("dlDetImgBtn");
+      var orig = btn.innerHTML;
+      btn.innerHTML = "⏳ Capturing..."; btn.disabled = true;
+
+      var ca = $("captureArea"), tbl = mode==="summary" ? $("summaryTable") : $("entryTable");
+      var sy = window.scrollY, sx = window.scrollX;
+      document.documentElement.classList.add("exp");
+      window.scrollTo(0,0);
+
+      setTimeout(function(){
+        var w = Math.max(mode==="summary" ? 960 : 1220, tbl.offsetWidth + 36);
+        ca.style.setProperty("width", w + "px", "important");
+        tbl.style.setProperty("width", "100%", "important");
+
+        setTimeout(function(){
+          html2canvas(ca, {
+            scale: 2, useCORS: true, backgroundColor: "#faf8f2",
+            width: ca.offsetWidth, height: ca.offsetHeight,
+            windowWidth: ca.offsetWidth + 20, windowHeight: ca.offsetHeight + 20,
+            scrollX: 0, scrollY: 0
+          }).then(function(c){
+            ca.style.removeProperty("width"); tbl.style.removeProperty("width");
+            document.documentElement.classList.remove("exp");
+            switchTab(prevTab); window.scrollTo(sx, sy);
+
+            var dmTag = $("dmFilter").value!=="ALL" ? ("_" + $("dmFilter").value.replace(/\s+/g,"_")) : "";
+            var a = document.createElement("a");
+            a.download = "AP_Calling_" + (mode==="summary" ? "Summary" : "Remarks") + dmTag + "_" + todayStr() + ".png";
+            a.href = c.toDataURL("image/png"); a.click();
+            btn.innerHTML = orig; btn.disabled = false;
+            showToast("📸 " + (mode==="summary" ? "Summary" : "Remarks Table") + " PNG downloaded!");
+          }).catch(function(){
+            ca.style.removeProperty("width"); tbl.style.removeProperty("width");
+            document.documentElement.classList.remove("exp");
+            switchTab(prevTab); window.scrollTo(sx, sy);
+            btn.innerHTML = orig; btn.disabled = false;
+            showToast("❌ Image capture failed.");
+          });
+        }, 140);
+      }, 140);
+    }
+
+    function resetFilters(){
+      $("dmFilter").value="ALL"; $("distFilter").value="ALL";
+      $("irctcStatusFilter").value="ALL"; $("remFilter").value="ALL";
+      $("searchBox").value=""; renderAll();
+    }
+
+    function resetToOriginalData(){
+      if(!confirm("Enter chesina remarks anni clear chesi original 64 rows ki reset cheyyala?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      rowsData = buildDefaultRows();
+      populateFilters(); renderAll();
+      showToast("🗑️ Reset to original 64 VLEs.");
+    }
+
+    function toggleFullScreen(){
+      if(!document.fullscreenElement){ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+      else if(document.exitFullscreen) document.exitFullscreen();
+    }
+    document.addEventListener("fullscreenchange", function(){
+      var b=$("fsBtn"); if(b) b.innerHTML = document.fullscreenElement ? "✖ Exit Full Screen" : "⛶ Full Screen";
+    });
+
+    function showToast(m){
+      var t=$("toast"); t.innerText=m; t.style.display="block";
+      setTimeout(function(){t.style.display="none";}, 2500);
+    }
+
+    (function init(){
+      $("dateBadge").innerText = "Generated on: " + new Date().toLocaleDateString("en-IN", {weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+      loadLocal();
+      populateFilters();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
