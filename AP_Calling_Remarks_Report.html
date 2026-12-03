@@ -350,6 +350,15 @@
       BLOCKED: "Blocked / Closed"
     };
 
+    var FILTER_SHORT = {
+      ALL: "",
+      FILLED: "Saved",
+      PENDING: "Pending",
+      CONNECTED: "Connected",
+      NOT_REACHABLE: "Not Reachable",
+      BLOCKED: "Blocked"
+    };
+
     var reportTitle = "CSC AP – CALLING REMARKS";
     var dataHeaders = [];
     var rowsData = [];
@@ -391,6 +400,17 @@
         return String(Math.round(v * 100) / 100);
       }
       return String(v).trim();
+    }
+
+    function matchesStatusFilter(r, remf){
+      if(remf === "ALL") return true;
+      var hasRem = (r.remark || "").trim().length > 0;
+      if(remf === "PENDING") return !hasRem;
+      if(remf === "FILLED") return hasRem;
+      if(remf === "CONNECTED") return r.callStatus === "Connected";
+      if(remf === "NOT_REACHABLE") return r.callStatus === "NotReachable";
+      if(remf === "BLOCKED") return r.callStatus === "Blocked";
+      return true;
     }
 
     function initAdminMode(){
@@ -512,39 +532,76 @@
         colSummary = colDm > -1 ? colDm : (colDist > -1 ? colDist : 0);
       }
 
-      populateDynamicFilters();
-    }
-
-    function populateDynamicFilters(){
-      function fillSelect(selEl, colIdx, labelPrefix){
-        if(colIdx < 0 || colIdx >= dataHeaders.length || !rowsData.length){
-          selEl.style.display = "none";
-          selEl.innerHTML = '<option value="ALL">All</option>';
-          return;
-        }
-        var mp = {}, prev = selEl.value;
-        for(var i=0;i<rowsData.length;i++){
-          var v = String((rowsData[i].cells && rowsData[i].cells[colIdx]) || "").trim() || "Unassigned";
-          mp[v] = 1;
-        }
-        var vals = Object.keys(mp).sort();
-        var h = '<option value="ALL">' + esc(labelPrefix) + ' (' + vals.length + ')</option>';
-        for(var j=0;j<vals.length;j++) h += '<option value="' + esc(vals[j]) + '">' + esc(vals[j]) + '</option>';
-        selEl.innerHTML = h;
-        selEl.style.display = "inline-block";
-        if(mp[prev]) selEl.value = prev;
-      }
-
-      fillSelect($("primaryFilter"), colDm, colDm > -1 ? ("All " + dataHeaders[colDm]) : "All");
-      fillSelect($("secondaryFilter"), colDist, colDist > -1 ? ("All " + dataHeaders[colDist]) : "All");
-
       var sumSel = $("summaryColSelect");
       if(dataHeaders.length > 0){
         var sh = "";
-        for(var c=0;c<dataHeaders.length;c++){
-          sh += '<option value="' + c + '"' + (c===colSummary ? ' selected' : '') + '>Summary By: ' + esc(dataHeaders[c]) + '</option>';
+        for(var sc=0;sc<dataHeaders.length;sc++){
+          sh += '<option value="' + sc + '"' + (sc===colSummary ? ' selected' : '') + '>Summary By: ' + esc(dataHeaders[sc]) + '</option>';
         }
         sumSel.innerHTML = sh;
+      }
+
+      refreshCascadingFilters();
+    }
+
+    // DYNAMIC CASCADING DROPDOWNS:
+    // Employee dropdown shows ONLY DMs matching active KPI/Status (e.g., Pending DMs only + count)
+    // District dropdown shows ONLY Districts matching active KPI/Status + selected DM
+    function refreshCascadingFilters(){
+      var remf = $("remFilter").value || "ALL";
+      var tag = FILTER_SHORT[remf] ? (" " + FILTER_SHORT[remf]) : "";
+
+      // 1. Primary Filter (DM / Employee Name)
+      var pSel = $("primaryFilter");
+      if(colDm < 0 || colDm >= dataHeaders.length || !rowsData.length){
+        pSel.style.display = "none";
+        pSel.innerHTML = '<option value="ALL">All</option>';
+      } else {
+        var prevP = pSel.value || "ALL";
+        var dmCounts = {};
+        for(var i=0;i<rowsData.length;i++){
+          var r = rowsData[i];
+          if(!matchesStatusFilter(r, remf)) continue;
+          var dv = String((r.cells && r.cells[colDm]) || "").trim() || "Unassigned";
+          dmCounts[dv] = (dmCounts[dv] || 0) + 1;
+        }
+        var dms = Object.keys(dmCounts).sort();
+        var ph = '<option value="ALL">All' + esc(tag) + ' ' + esc(dataHeaders[colDm]) + ' (' + dms.length + ')</option>';
+        for(var j=0;j<dms.length;j++){
+          ph += '<option value="' + esc(dms[j]) + '">' + esc(dms[j]) + ' (' + dmCounts[dms[j]] + ')</option>';
+        }
+        pSel.innerHTML = ph;
+        pSel.style.display = "inline-block";
+        pSel.value = (prevP !== "ALL" && dmCounts[prevP]) ? prevP : "ALL";
+      }
+
+      // 2. Secondary Filter (District)
+      var sSel = $("secondaryFilter");
+      if(colDist < 0 || colDist >= dataHeaders.length || !rowsData.length){
+        sSel.style.display = "none";
+        sSel.innerHTML = '<option value="ALL">All</option>';
+      } else {
+        var curP = pSel.value || "ALL";
+        var prevS = sSel.value || "ALL";
+        var distCounts = {};
+        for(var k=0;k<rowsData.length;k++){
+          var r2 = rowsData[k];
+          if(!matchesStatusFilter(r2, remf)) continue;
+          if(colDm > -1 && curP !== "ALL"){
+            var rowDm = String((r2.cells && r2.cells[colDm]) || "").trim() || "Unassigned";
+            if(rowDm !== curP) continue;
+          }
+          var distV = String((r2.cells && r2.cells[colDist]) || "").trim() || "Unassigned";
+          distCounts[distV] = (distCounts[distV] || 0) + 1;
+        }
+        var dists = Object.keys(distCounts).sort();
+        var sh = '<option value="ALL">All' + esc(tag) + ' ' + esc(dataHeaders[colDist]) + ' (' + dists.length + ')</option>';
+        for(var m=0;m<dists.length;m++){
+          sh += '<option value="' + esc(dists[m]) + '">' + esc(dists[m]) + ' (' + distCounts[dists[m]] + ')</option>';
+        }
+        sSel.innerHTML = sh;
+        sSel.style.display = "inline-block";
+        sSel.value = (prevS !== "ALL" && distCounts[prevS]) ? prevS : "ALL";
       }
     }
 
@@ -577,11 +634,9 @@
       }
     }
 
-    // CLICK HANDLER FOR THE 4 KPI BOXES & CALL STATUS PILLS
     function clickKpiFilter(mode){
       var sel = $("remFilter");
       var cur = sel.value;
-      // Clicking an already active non-ALL card toggles back to ALL
       var nextMode = (mode !== "ALL" && cur === mode && activeTab === "entry") ? "ALL" : mode;
       sel.value = nextMode;
       activeTab = "entry";
@@ -591,8 +646,9 @@
       showToast("🔍 Showing: " + (FILTER_LABELS[nextMode] || nextMode));
     }
 
-    // DRILLDOWN FROM GROUP SUMMARY ROW CLICK
     function drillSummaryGroup(grpVal){
+      $("remFilter").value = "ALL";
+      refreshCascadingFilters();
       if(colSummary === colDm && colDm > -1){
         $("primaryFilter").value = grpVal;
       } else if(colSummary === colDist && colDist > -1){
@@ -738,11 +794,11 @@
           colSummary = -1;
           isFetchingLive = false;
 
-          detectSmartColumns();
           $("primaryFilter").value = "ALL";
           $("secondaryFilter").value = "ALL";
           $("remFilter").value = "ALL";
           $("searchBox").value = "";
+          detectSmartColumns();
           renderAll();
 
           setSyncState("⏳ Publishing " + rowsData.length + " rows to Live Google Sheet...", "warn");
@@ -807,7 +863,6 @@
       }
     }
 
-    // Step 1: Base rows filtered by DM, District & Search (used for accurate KPI counts)
     function getBaseRows(){
       var pVal = $("primaryFilter").value;
       var sVal = $("secondaryFilter").value;
@@ -833,19 +888,11 @@
       return out;
     }
 
-    // Step 2: Apply KPI / Status filter on top of Base rows for table/card display
     function applyStatusFilter(baseItems){
       var remf = $("remFilter").value;
       if(remf === "ALL") return baseItems;
       return baseItems.filter(function(item){
-        var r = item.r;
-        var hasRem = (r.remark || "").trim().length > 0;
-        if(remf === "PENDING") return !hasRem;
-        if(remf === "FILLED") return hasRem;
-        if(remf === "CONNECTED") return r.callStatus === "Connected";
-        if(remf === "NOT_REACHABLE") return r.callStatus === "NotReachable";
-        if(remf === "BLOCKED") return r.callStatus === "Blocked";
-        return true;
+        return matchesStatusFilter(item.r, remf);
       });
     }
 
@@ -877,6 +924,9 @@
         return;
       }
 
+      // Sync dropdown options dynamically to active KPI/Status BEFORE filtering rows
+      refreshCascadingFilters();
+
       $("adminEmptyBox").style.display = "none";
       $("dmEmptyBox").style.display = "none";
       $("dmFilterBar").style.display = "flex";
@@ -889,7 +939,6 @@
       var items = applyStatusFilter(baseItems);
       var curFilter = $("remFilter").value;
 
-      // Compute KPI totals from baseItems so clicking any KPI keeps all 4 boxes intact!
       var bTotal = baseItems.length, bFilled = 0;
       var stCnt = { Connected: 0, NotReachable: 0, Blocked: 0, Pending: 0 };
       for(var i=0;i<baseItems.length;i++){
@@ -907,13 +956,11 @@
       var fTag = curFilter !== "ALL" ? (" • " + (FILTER_LABELS[curFilter] || curFilter)) : "";
       $("scopeBadge").innerText = baseScope + fTag + ": " + items.length;
 
-      // Clickable DM Progress Pills inside Filter Bar
       $("dmProgressStrip").innerHTML =
         '<span class="dp-pill dp-tot ' + (curFilter==="ALL"?'active-dp':'') + '" onclick="clickKpiFilter(\'ALL\')">Total: ' + bTotal + '</span>' +
         '<span class="dp-pill dp-ok ' + (curFilter==="FILLED"?'active-dp':'') + '" onclick="clickKpiFilter(\'FILLED\')">✅ Saved: ' + bFilled + ' (' + bPct + '%)</span>' +
         '<span class="dp-pill dp-pend ' + (curFilter==="PENDING"?'active-dp':'') + '" onclick="clickKpiFilter(\'PENDING\')">🔴 Pending: ' + bPend + '</span>';
 
-      // Clickable Admin KPIs & Call Status Bar
       if(isAdmin){
         $("catBar").style.display = "flex";
         $("kpiGrid").innerHTML =
