@@ -56,26 +56,35 @@
     .filter-bar .sel{flex:1;min-width:140px}
     .filter-bar .inp{flex:1.2;min-width:155px}
     .dm-progress{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;font-weight:800}
-    .dp-pill{padding:4px 10px;border-radius:16px;font-size:11px;font-weight:800}
+    .dp-pill{padding:4px 10px;border-radius:16px;font-size:11px;font-weight:800;cursor:pointer;transition:.15s;user-select:none}
+    .dp-pill:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+    .dp-pill.active-dp{outline:2px solid var(--fd);outline-offset:1px}
     .dp-tot{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
     .dp-ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
     .dp-pend{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
 
-    /* Admin KPI Cards & Summary Strip */
+    /* Interactive Clickable KPI Cards */
     .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-    .kcard{background:#fff;border:1px solid var(--b);border-left:5px solid var(--f);border-radius:9px;padding:10px 13px;display:flex;flex-direction:column;gap:2px}
+    .kcard{background:#fff;border:1.5px solid var(--b);border-left:5px solid var(--f);border-radius:9px;padding:10px 13px;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;user-select:none;position:relative}
+    .kcard:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(18,45,34,.12)}
+    .kcard.k-active{border-color:var(--fd);box-shadow:0 0 0 2.5px rgba(27,67,50,.22),0 6px 14px rgba(18,45,34,.12)}
     .kcard.kg{border-left-color:#15803d;background:#f0fdf4}
     .kcard.kr{border-left-color:#b91c1c;background:#fef2f2}
     .kcard.kb{border-left-color:#164e63}
     .kcard.kgo{border-left-color:var(--g);background:var(--gs)}
+    .kcard-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
     .klbl{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--m)}
+    .k-hint{font-size:9px;font-weight:800;padding:1px 6px;border-radius:10px;background:rgba(27,67,50,.1);color:var(--fd)}
+    .kcard.k-active .k-hint{background:var(--f);color:#e6c885}
     .kval{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--fd)}
     .ksub{font-size:10.5px;font-weight:700;color:var(--m)}
 
     .cat-bar{background:linear-gradient(90deg,var(--fd) 0%,var(--f) 65%,#164e63 100%);color:#faf8f2;border:1.5px solid var(--g);border-radius:9px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
     .cat-t{font-family:'Cinzel',serif;font-size:11.5px;font-weight:800;color:#e6c885}
-    .cat-p{background:rgba(255,255,255,.12);border:1px solid rgba(197,160,89,.55);color:#fff;padding:3px 9px;border-radius:16px;font-size:11px;font-weight:800}
-    .cat-p.hi{background:var(--g);color:var(--c);border-color:#e6c885}
+    .cat-p{background:rgba(255,255,255,.12);border:1px solid rgba(197,160,89,.55);color:#fff;padding:3px 9px;border-radius:16px;font-size:11px;font-weight:800;cursor:pointer;transition:.15s;user-select:none}
+    .cat-p:hover{background:rgba(197,160,89,.35)}
+    .cat-p.active-pill{background:var(--g);color:var(--c);border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+    .cat-p.hi{background:var(--g);color:var(--c);border-color:#e6c885;cursor:default}
 
     /* DESKTOP TABLE VIEW */
     .tscroll{width:100%;overflow:auto;border:1.5px solid var(--f);border-radius:8px;max-height:64vh;position:relative}
@@ -91,6 +100,8 @@
 
     /* ZERO OVERLAP FIX FOR LONG NAMES */
     .tl{text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;min-width:130px;max-width:220px}
+    .sum-link{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+    .sum-link:hover{color:#7c4a12!important}
     .sub-id{display:block;font-family:monospace;font-size:10px;font-weight:700;color:var(--m);margin-top:2px;word-break:break-all}
     .nw{white-space:nowrap}
     .z0{background:#fee2e2!important;color:#b91c1c!important;font-weight:900!important}
@@ -178,9 +189,10 @@
       #mobileCards{display:flex!important}
     }
 
-    /* COMPACT CRISP PNG EXPORT MODE (Always captures full desktop table) */
+    /* COMPACT CRISP PNG EXPORT MODE */
     html.exp,html.exp body{height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:var(--card)!important}
-    html.exp .no-exp{display:none!important}
+    html.exp .no-exp,html.exp .k-hint{display:none!important}
+    html.exp .kcard.k-active{box-shadow:none!important;border-color:var(--b)!important}
     html.exp .wrap{width:fit-content!important;min-width:860px!important;max-width:none!important;padding:14px 16px!important;gap:9px!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
     html.exp #mobileCards{display:none!important}
     html.exp #entryScroll{display:block!important;max-height:none!important;overflow:visible!important;width:auto!important}
@@ -227,7 +239,7 @@
     </div>
   </div>
 
-  <!-- MAIN CLEAN REPORT WRAP (What DMs See — Clean, Fast & Mobile-First) -->
+  <!-- MAIN CLEAN REPORT WRAP -->
   <div class="wrap" id="captureArea">
     <div class="hdr">
       <div>
@@ -240,21 +252,24 @@
       </div>
     </div>
 
-    <!-- CLEAN COMPACT DM PROGRESS + FILTER BAR (Hidden during PNG export) -->
+    <!-- CLEAN COMPACT DM PROGRESS + FILTER BAR -->
     <div class="filter-bar no-exp" id="dmFilterBar" style="display:none;">
       <select id="primaryFilter" class="sel" onchange="renderAll()" style="display:none;"></select>
       <select id="secondaryFilter" class="sel" onchange="renderAll()" style="display:none;"></select>
       <select id="remFilter" class="sel" onchange="renderAll()">
         <option value="ALL">All Remarks</option>
-        <option value="PENDING">🔴 Pending Only</option>
-        <option value="FILLED">🟢 Filled Only</option>
+        <option value="FILLED">🟢 Remarks Collected</option>
+        <option value="PENDING">🔴 Pending Remarks</option>
+        <option value="CONNECTED">✅ Connected Calls</option>
+        <option value="NOT_REACHABLE">📵 Not Reachable</option>
+        <option value="BLOCKED">🚫 Blocked / Closed</option>
       </select>
       <input type="text" id="searchBox" class="inp" placeholder="🔍 Search VLE / Mobile / ID..." oninput="renderAll()">
       <button class="btn bw" id="refreshBtn" onclick="syncFromGoogleSheet()">🔄 Refresh</button>
       <div class="dm-progress" id="dmProgressStrip" style="width:100%;"></div>
     </div>
 
-    <!-- ADMIN ONLY KPI CARDS & STATUS STRIP (Included in Admin PNG Exports) -->
+    <!-- CLICKABLE ADMIN KPI CARDS & STATUS STRIP -->
     <div class="kgrid admin-only" id="kpiGrid"></div>
     <div class="cat-bar admin-only" id="catBar" style="display:none;"></div>
 
@@ -281,14 +296,12 @@
 
     <!-- TAB 1: VLE REMARKS ENTRY (Desktop Table + Mobile Cards) -->
     <div id="entrySection" style="display:none;">
-      <!-- Desktop Focused Table -->
       <div class="tscroll" id="entryScroll">
         <table id="entryTable">
           <thead id="entryHead"></thead>
           <tbody id="entryBody"></tbody>
         </table>
       </div>
-      <!-- Mobile Native App-Style Cards -->
       <div id="mobileCards"></div>
     </div>
 
@@ -325,8 +338,17 @@
       "Shop Closed / Not Interested",
       "Not Responding / Switched Off",
       "Call Back Requested Later",
-      "Wrong Number / Mobile Not Available"
+      "Wrong Number / Contact Missing"
     ];
+
+    var FILTER_LABELS = {
+      ALL: "All Records",
+      FILLED: "Remarks Collected",
+      PENDING: "Pending Remarks",
+      CONNECTED: "Connected Calls",
+      NOT_REACHABLE: "Not Reachable",
+      BLOCKED: "Blocked / Closed"
+    };
 
     var reportTitle = "CSC AP – CALLING REMARKS";
     var dataHeaders = [];
@@ -336,9 +358,8 @@
     var isAdmin = false;
     var isFetchingLive = true;
 
-    // Smart auto-detected column indices (works for ANY uploaded Excel!)
     var colDm = -1, colDist = -1, colVle = -1, colMob = -1, colCsc = -1, colIrctc = -1;
-    var colTxns = []; // e.g., FY 25-26, FY 26-27, IRCTC Status, or any metric columns
+    var colTxns = [];
     var colSummary = -1;
 
     function $(id){return document.getElementById(id);}
@@ -350,6 +371,7 @@
         .replace(/>/g, a + "gt;")
         .replace(/"/g, a + "quot;");
     }
+    function jsArg(s){return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
     function todayStr(){var d=new Date();return("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear();}
     function normKey(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
     function colLetter(n){
@@ -431,7 +453,6 @@
       }).then(function(res){ return res.json(); });
     }
 
-    // SMART COLUMN DETECTOR (Prioritizes District, VLE Name, Mobile, Transactions & IDs for ANY Excel)
     function detectSmartColumns(){
       colDm = -1; colDist = -1; colVle = -1; colMob = -1; colCsc = -1; colIrctc = -1; colTxns = [];
       var keys = dataHeaders.map(normKey);
@@ -465,13 +486,11 @@
       colIrctc = findCol(["irctcagentid","irctcid","userid","agentid"], used);
       if(colIrctc > -1) used.push(colIrctc);
 
-      // Detect Transaction / Performance / Status columns (e.g., FY 25-26, FY 26-27, IRCTC Status, Txns, Target, Ach)
       var txnPriority = ["fy202526","fy2526","2526","lastyear","fy202627","fy2627","2627","thisyear","irctcstatus","status","txns","trans","booking","target","ach","revenue","amc"];
       for(var tp=0;tp<txnPriority.length;tp++){
         for(var c=0;c<keys.length;c++){
           if(used.indexOf(c) > -1 || colTxns.indexOf(c) > -1) continue;
           if(keys[c] === txnPriority[tp] || keys[c].indexOf(txnPriority[tp]) > -1){
-            // Skip verbose AMC date column if we already have clean FY + status columns, unless needed
             if(keys[c].indexOf("amctill") > -1) continue;
             colTxns.push(c);
             if(colTxns.length >= 4) break;
@@ -480,7 +499,6 @@
         if(colTxns.length >= 4) break;
       }
 
-      // Fallback for arbitrary Excels with different column names: show first 3 remaining columns as info/txns
       if(colTxns.length === 0){
         for(var x=0;x<dataHeaders.length;x++){
           if(used.indexOf(x) === -1){
@@ -559,6 +577,36 @@
       }
     }
 
+    // CLICK HANDLER FOR THE 4 KPI BOXES & CALL STATUS PILLS
+    function clickKpiFilter(mode){
+      var sel = $("remFilter");
+      var cur = sel.value;
+      // Clicking an already active non-ALL card toggles back to ALL
+      var nextMode = (mode !== "ALL" && cur === mode && activeTab === "entry") ? "ALL" : mode;
+      sel.value = nextMode;
+      activeTab = "entry";
+      if($("tabEntryBtn")) $("tabEntryBtn").className = "tab-btn active";
+      if($("tabSummaryBtn")) $("tabSummaryBtn").className = "tab-btn";
+      renderAll();
+      showToast("🔍 Showing: " + (FILTER_LABELS[nextMode] || nextMode));
+    }
+
+    // DRILLDOWN FROM GROUP SUMMARY ROW CLICK
+    function drillSummaryGroup(grpVal){
+      if(colSummary === colDm && colDm > -1){
+        $("primaryFilter").value = grpVal;
+      } else if(colSummary === colDist && colDist > -1){
+        $("secondaryFilter").value = grpVal;
+      } else {
+        $("searchBox").value = grpVal;
+      }
+      activeTab = "entry";
+      if($("tabEntryBtn")) $("tabEntryBtn").className = "tab-btn active";
+      if($("tabSummaryBtn")) $("tabSummaryBtn").className = "tab-btn";
+      renderAll();
+      showToast("👤 Filtered to: " + grpVal);
+    }
+
     function syncFromGoogleSheet(){
       isFetchingLive = true;
       renderAll();
@@ -603,7 +651,6 @@
         });
     }
 
-    // ADMIN ONLY: UPLOAD ANY EXCEL FILE
     function handleAnyExcelUpload(e){
       var f = e.target.files[0]; if(!f) return;
       if(typeof XLSX === "undefined"){ showToast("❌ Excel library loading..."); e.target.value=""; return; }
@@ -760,10 +807,10 @@
       }
     }
 
-    function getFilteredRows(){
+    // Step 1: Base rows filtered by DM, District & Search (used for accurate KPI counts)
+    function getBaseRows(){
       var pVal = $("primaryFilter").value;
       var sVal = $("secondaryFilter").value;
-      var remf = $("remFilter").value;
       var q = ($("searchBox").value || "").trim().toLowerCase();
       var out = [];
 
@@ -777,9 +824,6 @@
           var sv = String(cells[colDist] || "").trim() || "Unassigned";
           if(sv !== sVal) continue;
         }
-        var hasRem = (r.remark || "").trim().length > 0;
-        if(remf === "PENDING" && hasRem) continue;
-        if(remf === "FILLED" && !hasRem) continue;
         if(q){
           var hay = (cells.join(" ") + " " + r.remark + " " + r.callStatus).toLowerCase();
           if(hay.indexOf(q) === -1) continue;
@@ -787,6 +831,22 @@
         out.push({ r: r, idx: i });
       }
       return out;
+    }
+
+    // Step 2: Apply KPI / Status filter on top of Base rows for table/card display
+    function applyStatusFilter(baseItems){
+      var remf = $("remFilter").value;
+      if(remf === "ALL") return baseItems;
+      return baseItems.filter(function(item){
+        var r = item.r;
+        var hasRem = (r.remark || "").trim().length > 0;
+        if(remf === "PENDING") return !hasRem;
+        if(remf === "FILLED") return hasRem;
+        if(remf === "CONNECTED") return r.callStatus === "Connected";
+        if(remf === "NOT_REACHABLE") return r.callStatus === "NotReachable";
+        if(remf === "BLOCKED") return r.callStatus === "Blocked";
+        return true;
+      });
     }
 
     function renderAll(){
@@ -825,55 +885,68 @@
 
       if(isAdmin && $("summaryColSelect").value !== "") colSummary = parseInt($("summaryColSelect").value, 10) || 0;
 
-      var items = getFilteredRows();
-      var total = items.length, filled = 0;
-      var stCnt = { Connected: 0, NotReachable: 0, Blocked: 0, Pending: 0 };
+      var baseItems = getBaseRows();
+      var items = applyStatusFilter(baseItems);
+      var curFilter = $("remFilter").value;
 
-      for(var i=0;i<items.length;i++){
-        var r = items[i].r;
-        if((r.remark || "").trim().length > 0) filled++;
+      // Compute KPI totals from baseItems so clicking any KPI keeps all 4 boxes intact!
+      var bTotal = baseItems.length, bFilled = 0;
+      var stCnt = { Connected: 0, NotReachable: 0, Blocked: 0, Pending: 0 };
+      for(var i=0;i<baseItems.length;i++){
+        var r = baseItems[i].r;
+        if((r.remark || "").trim().length > 0) bFilled++;
         if(stCnt[r.callStatus] !== undefined) stCnt[r.callStatus]++; else stCnt.Pending++;
       }
-      var pend = total - filled;
-      var pct = total ? Math.round((filled / total) * 100) : 0;
+      var bPend = bTotal - bFilled;
+      var bPct = bTotal ? Math.round((bFilled / bTotal) * 100) : 0;
 
-      if($("tabEntryBtn")) $("tabEntryBtn").innerText = "📋 Remarks Entry (" + total + ")";
+      if($("tabEntryBtn")) $("tabEntryBtn").innerText = "📋 Remarks Entry (" + items.length + ")";
       var pSel = $("primaryFilter").value, sSel = $("secondaryFilter").value;
-      var scopeTxt = (colDm>-1 && pSel!=="ALL") ? ("👤 " + pSel + " (" + total + ")")
-        : ((colDist>-1 && sSel!=="ALL") ? ("📍 " + sSel + " (" + total + ")")
-        : ("📋 Total VLEs: " + total));
-      $("scopeBadge").innerText = scopeTxt;
+      var baseScope = (colDm>-1 && pSel!=="ALL") ? ("👤 " + pSel)
+        : ((colDist>-1 && sSel!=="ALL") ? ("📍 " + sSel) : "📋 Total VLEs");
+      var fTag = curFilter !== "ALL" ? (" • " + (FILTER_LABELS[curFilter] || curFilter)) : "";
+      $("scopeBadge").innerText = baseScope + fTag + ": " + items.length;
 
-      // Compact DM Progress Pills inside Filter Bar
+      // Clickable DM Progress Pills inside Filter Bar
       $("dmProgressStrip").innerHTML =
-        '<span class="dp-pill dp-tot">Total: ' + total + '</span>' +
-        '<span class="dp-pill dp-ok">✅ Saved: ' + filled + ' (' + pct + '%)</span>' +
-        '<span class="dp-pill dp-pend">🔴 Pending: ' + pend + '</span>';
+        '<span class="dp-pill dp-tot ' + (curFilter==="ALL"?'active-dp':'') + '" onclick="clickKpiFilter(\'ALL\')">Total: ' + bTotal + '</span>' +
+        '<span class="dp-pill dp-ok ' + (curFilter==="FILLED"?'active-dp':'') + '" onclick="clickKpiFilter(\'FILLED\')">✅ Saved: ' + bFilled + ' (' + bPct + '%)</span>' +
+        '<span class="dp-pill dp-pend ' + (curFilter==="PENDING"?'active-dp':'') + '" onclick="clickKpiFilter(\'PENDING\')">🔴 Pending: ' + bPend + '</span>';
 
-      // Admin KPIs & Call Status Bar
+      // Clickable Admin KPIs & Call Status Bar
       if(isAdmin){
         $("catBar").style.display = "flex";
         $("kpiGrid").innerHTML =
-          '<div class="kcard kb"><span class="klbl">Total Records</span><span class="kval" style="color:#164e63;">' + total + '</span><span class="ksub">Active Calling List</span></div>' +
-          '<div class="kcard kg"><span class="klbl">Remarks Collected</span><span class="kval" style="color:#15803d;">' + filled + ' / ' + total + '</span><span class="ksub">' + pct + '% Completed</span></div>' +
-          '<div class="kcard kr"><span class="klbl">Pending Remarks</span><span class="kval" style="color:#b91c1c;">' + pend + '</span><span class="ksub">Yet to collect</span></div>' +
-          '<div class="kcard kgo"><span class="klbl">Connected Calls</span><span class="kval" style="color:#7c4a12;">' + stCnt.Connected + '</span><span class="ksub">NR: ' + stCnt.NotReachable + ' | Blocked: ' + stCnt.Blocked + '</span></div>';
+          '<div class="kcard kb ' + (curFilter==="ALL"?'k-active':'') + '" onclick="clickKpiFilter(\'ALL\')" title="Click to show all records">' +
+            '<div class="kcard-top"><span class="klbl">Total Records</span><span class="k-hint">' + (curFilter==="ALL"?'VIEWING':'CLICK') + '</span></div>' +
+            '<span class="kval" style="color:#164e63;">' + bTotal + '</span><span class="ksub">Active Calling List</span></div>' +
+
+          '<div class="kcard kg ' + (curFilter==="FILLED"?'k-active':'') + '" onclick="clickKpiFilter(\'FILLED\')" title="Click to show remarks collected">' +
+            '<div class="kcard-top"><span class="klbl">Remarks Collected</span><span class="k-hint">' + (curFilter==="FILLED"?'FILTERED':'CLICK') + '</span></div>' +
+            '<span class="kval" style="color:#15803d;">' + bFilled + ' / ' + bTotal + '</span><span class="ksub">' + bPct + '% Completed</span></div>' +
+
+          '<div class="kcard kr ' + (curFilter==="PENDING"?'k-active':'') + '" onclick="clickKpiFilter(\'PENDING\')" title="Click to show pending remarks">' +
+            '<div class="kcard-top"><span class="klbl">Pending Remarks</span><span class="k-hint">' + (curFilter==="PENDING"?'FILTERED':'CLICK') + '</span></div>' +
+            '<span class="kval" style="color:#b91c1c;">' + bPend + '</span><span class="ksub">Yet to collect</span></div>' +
+
+          '<div class="kcard kgo ' + (curFilter==="CONNECTED"?'k-active':'') + '" onclick="clickKpiFilter(\'CONNECTED\')" title="Click to show connected calls">' +
+            '<div class="kcard-top"><span class="klbl">Connected Calls</span><span class="k-hint">' + (curFilter==="CONNECTED"?'FILTERED':'CLICK') + '</span></div>' +
+            '<span class="kval" style="color:#7c4a12;">' + stCnt.Connected + '</span><span class="ksub">NR: ' + stCnt.NotReachable + ' | Blocked: ' + stCnt.Blocked + '</span></div>';
 
         $("catBar").innerHTML =
           '<div class="grp"><span class="cat-t">📞 CALL STATUS SUMMARY:</span>' +
-          '<span class="cat-p">✅ Connected: ' + stCnt.Connected + '</span>' +
-          '<span class="cat-p">📵 Not Reachable: ' + stCnt.NotReachable + '</span>' +
-          '<span class="cat-p">🚫 Blocked/Closed: ' + stCnt.Blocked + '</span>' +
-          '<span class="cat-p">🔴 Pending: ' + stCnt.Pending + '</span></div>' +
-          '<span class="cat-p hi">Completion: ' + pct + '%</span>';
+          '<span class="cat-p ' + (curFilter==="CONNECTED"?'active-pill':'') + '" onclick="clickKpiFilter(\'CONNECTED\')">✅ Connected: ' + stCnt.Connected + '</span>' +
+          '<span class="cat-p ' + (curFilter==="NOT_REACHABLE"?'active-pill':'') + '" onclick="clickKpiFilter(\'NOT_REACHABLE\')">📵 Not Reachable: ' + stCnt.NotReachable + '</span>' +
+          '<span class="cat-p ' + (curFilter==="BLOCKED"?'active-pill':'') + '" onclick="clickKpiFilter(\'BLOCKED\')">🚫 Blocked/Closed: ' + stCnt.Blocked + '</span>' +
+          '<span class="cat-p ' + (curFilter==="PENDING"?'active-pill':'') + '" onclick="clickKpiFilter(\'PENDING\')">🔴 Pending: ' + bPend + '</span></div>' +
+          '<span class="cat-p hi">Completion: ' + bPct + '%</span>';
       }
 
       renderDesktopTable(items);
       renderMobileCards(items);
-      if(isAdmin) renderSummaryTable(items);
+      if(isAdmin) renderSummaryTable(baseItems);
     }
 
-    // FOCUSED CLEAN DESKTOP TABLE (New District, VLE Name + IDs, Mobile, Transactions, Call Status, Remarks — Zero Overlap!)
     function renderDesktopTable(items){
       var showDmCol = colDm > -1 && $("primaryFilter").value === "ALL";
       var hh = '<tr><th style="width:36px;">#</th>';
@@ -888,7 +961,7 @@
       var colCount = 3 + (showDmCol?1:0) + (colDist>-1?1:0) + (colVle>-1?1:0) + (colMob>-1?1:0) + colTxns.length;
       var tb = $("entryBody");
       if(!items.length){
-        tb.innerHTML = '<tr><td colspan="' + colCount + '" style="padding:26px;color:var(--m);font-weight:800;">No VLEs match the filter.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="' + colCount + '" style="padding:26px;color:var(--m);font-weight:800;">No VLEs match the selected filter.</td></tr>';
         return;
       }
 
@@ -957,7 +1030,6 @@
       tb.innerHTML = h;
     }
 
-    // MOBILE-FIRST NATIVE CARDS (New District, VLE Name, Call/WA Mobile, Transactions, Remarks Entry)
     function renderMobileCards(items){
       var box = $("mobileCards");
       if(!items.length){
@@ -982,7 +1054,6 @@
         var digits  = mobTxt.replace(/\D/g, "");
         var last10  = digits.length >= 10 ? digits.slice(-10) : "";
 
-        // Contact Call + WhatsApp Row
         var contactHtml = "";
         if(last10){
           contactHtml = '<div class="mc-contact">' +
@@ -993,7 +1064,6 @@
           contactHtml = '<div style="font-size:11.5px;font-weight:800;color:#b91c1c;background:#fee2e2;padding:6px 10px;border-radius:7px;text-align:center;">📵 Mobile Number Missing</div>';
         }
 
-        // Transactions / Key Metrics Grid
         var txnHtml = "";
         if(colTxns.length){
           txnHtml = '<div class="mc-txns">';
@@ -1068,7 +1138,7 @@
         var stBadge = d.fil===d.tot ? '<span class="badge b-conn">✅ DONE</span>' : (d.fil===0 ? '<span class="badge b-pend">🔴 PENDING</span>' : '<span class="badge b-nr">⚠️ WIP</span>');
 
         h += '<tr><td>' + (j+1) + '</td>' +
-          '<td class="tl" style="font-weight:800;color:var(--fd);padding-left:12px;">' + esc(d.name) + '</td>' +
+          '<td class="tl sum-link" style="font-weight:800;color:var(--fd);padding-left:12px;" onclick="drillSummaryGroup(\'' + jsArg(d.name) + '\')" title="Click to view VLEs">' + esc(d.name) + '</td>' +
           '<td style="font-weight:900;">' + d.tot + '</td>' +
           '<td style="color:#15803d;font-weight:800;">' + d.conn + '</td>' +
           '<td style="color:#92400e;font-weight:800;">' + d.nr + '</td>' +
@@ -1121,7 +1191,6 @@
       if(el) updRemark(idx, el.value);
     }
 
-    // ADMIN COLORFUL STYLED EXCEL DOWNLOAD (2 SHEETS — ALL ORIGINAL COLUMNS + REMARKS)
     function downloadColorfulExcel(){
       if(!rowsData.length || !dataHeaders.length){ showToast("⚠️ No data to export!"); return; }
       if(typeof ExcelJS === "undefined"){ showToast("⏳ Excel library loading..."); return; }
