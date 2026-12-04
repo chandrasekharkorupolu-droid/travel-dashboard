@@ -6,6 +6,7 @@
     <title>New Registrations (FY 26-27)</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         /* 🌟 Royal Cream, Forest Green & Antique Gold Theme 🌟 */
@@ -72,6 +73,8 @@
         .btn-action:hover { background-color: var(--forest); color: #ffffff; }
         #downloadBtn { background-color: var(--gold); color: var(--charcoal); border-color: #a6823c; }
         #downloadBtn:hover { background-color: #b08a42; color: #ffffff; }
+        #excelBtn { background-color: #15803d; color: #ffffff; border-color: #14532d; }
+        #excelBtn:hover { background-color: #14532d; color: #ffffff; }
 
         body.fullscreen-mode { padding: 10px; }
 
@@ -257,6 +260,7 @@
             <button class="btn-action" id="summaryImgBtn" onclick="generateSummaryImage()" style="background:#1b6b3a; color:#ffffff; border-color:#14532d;">📸 Download Summary</button>
             
             <button class="btn-action" id="downloadBtn" onclick="downloadImage()">📸 Download Main Table</button>
+            <button class="btn-action" id="excelBtn" onclick="downloadExcel()"><i class="fa-solid fa-file-excel"></i> Download Excel</button>
             <button class="btn-action" id="fullscreenBtn" onclick="toggleFullScreen()">⛶ Full Screen</button>
         </div>
     </div>
@@ -743,7 +747,7 @@
             <div style="background: #faf8f2; padding: 30px; border: 2px solid #1b4332; border-top: 6px solid #c5a059; border-radius: 14px; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;">
                 <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px dashed #c5a059; padding-bottom: 15px;">
                     <h1 style="font-family:'Cinzel', serif; color: #122d22; font-size: 25px; margin-bottom: 5px; letter-spacing:0.6px;">📊 IRCTC ₹2000 REFUND OFFER STATUS</h1>
-                    <p style="color: #7c4a12; font-size: 13.5px; margin: 0; font-weight: 800;">Date: ${dateStr}  |  Region: ${reportDist}</p>
+                    <p style="color: #7c4a12; font-size: 13.5px; margin: 0; font-weight: 800;">Date: ${dateStr}  |  Region: ${reportDist}</p>
                 </div>
                 
                 <div style="display: flex; gap: 14px; margin-bottom: 22px;">
@@ -1091,6 +1095,135 @@
                 btn.innerHTML = "❌ Failed";
                 setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 2000);
             });
+        }
+
+        // 🌟 NEW: Excel Download Function (2 Sheets: Detailed List & District Summary) 🌟
+        function downloadExcel() {
+            if (!globalNewVles || globalNewVles.length === 0) {
+                alert("Download cheyadaniki data ledu. Mundu data load avvanivvandi.");
+                return;
+            }
+
+            const btn = document.getElementById("excelBtn");
+            let originalText = btn.innerHTML;
+            btn.innerHTML = "⏳ Exporting...";
+            btn.disabled = true;
+
+            try {
+                let distType = document.getElementById('districtType').value;
+                let distKey = distType === 'old' ? 'district_old' : 'district_new';
+                let selectedDist = document.getElementById('districtName').value;
+                let userDesignation = localStorage.getItem("userDesignation") || "State Head";
+                let loggedInUserName = localStorage.getItem("userName") || "";
+
+                let selectedMonths = getSelectedMonths();
+                let isAllMonths = document.querySelector('input[value="All"]').checked || selectedMonths.length === 0;
+
+                let detailedRows = [];
+                let summaryMap = {};
+                let gt = { total: 0, active: 0, notstarted: 0 };
+
+                globalNewVles.forEach(row => {
+                    let dist = row[distKey];
+                    if (!dist || dist === 'Unknown' || dist === '-') return;
+
+                    if (userDesignation === "District Manager") {
+                        if (!isRowAllowedForDM(row, distType, loggedInUserName)) return;
+                    }
+
+                    let cDateParts = row.creation_date.split('-');
+                    if (cDateParts.length === 3) {
+                        let rowMonth = cDateParts[1];
+                        if (!isAllMonths && !selectedMonths.includes(rowMonth)) return;
+                    }
+
+                    // Summary count (matches District-wise Summary table)
+                    if (!summaryMap[dist]) summaryMap[dist] = { total: 0, active: 0, notstarted: 0 };
+                    summaryMap[dist].total++;
+                    gt.total++;
+                    if (row.isActive) { summaryMap[dist].active++; gt.active++; }
+                    else { summaryMap[dist].notstarted++; gt.notstarted++; }
+
+                    // Detailed rows (matches selected district & KPI filter)
+                    if (selectedDist !== "All" && dist !== selectedDist) return;
+                    if (currentKpiFilter === 'active' && !row.isActive) return;
+                    if (currentKpiFilter === 'notstarted' && row.isActive) return;
+
+                    detailedRows.push({
+                        "S.No": detailedRows.length + 1,
+                        "District": dist,
+                        "VLE Name": String(row.vlename || '-'),
+                        "CSC ID": String(row.cscid || '-'),
+                        "IRCTC ID": String(row.irctc || '-'),
+                        "Mobile": String(row.mobile || '-'),
+                        "VLE Mobile No": String(row.vlemob || '-'),
+                        "Creation Date": String(row.creation_date || '-'),
+                        "Txns (26-27)": Number(row.txns_26_27) || 0,
+                        "Status": row.isActive ? "ACTIVE" : "NOT STARTED"
+                    });
+                });
+
+                if (detailedRows.length === 0) {
+                    alert("Ee filter lo download cheyadaniki records levu!");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                let summaryRows = Object.keys(summaryMap).sort().map((dist, idx) => ({
+                    "S.No": idx + 1,
+                    "District": dist,
+                    "Total": summaryMap[dist].total,
+                    "Active": summaryMap[dist].active,
+                    "Not Started": summaryMap[dist].notstarted
+                }));
+                summaryRows.push({
+                    "S.No": "",
+                    "District": "GRAND TOTAL",
+                    "Total": gt.total,
+                    "Active": gt.active,
+                    "Not Started": gt.notstarted
+                });
+
+                function autoFitColumns(rows) {
+                    if (!rows.length) return [];
+                    let headers = Object.keys(rows[0]);
+                    return headers.map(h => {
+                        let maxLen = h.length;
+                        rows.forEach(r => {
+                            let valLen = r[h] !== null && r[h] !== undefined ? String(r[h]).length : 0;
+                            if (valLen > maxLen) maxLen = valLen;
+                        });
+                        return { wch: maxLen + 4 };
+                    });
+                }
+
+                let wb = XLSX.utils.book_new();
+
+                let wsDetails = XLSX.utils.json_to_sheet(detailedRows);
+                wsDetails['!cols'] = autoFitColumns(detailedRows);
+                XLSX.utils.book_append_sheet(wb, wsDetails, "VLE Detailed List");
+
+                let wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+                wsSummary['!cols'] = autoFitColumns(summaryRows);
+                XLSX.utils.book_append_sheet(wb, wsSummary, "District Summary");
+
+                let d = new Date();
+                let dateStr = ("0" + d.getDate()).slice(-2) + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + d.getFullYear();
+                let typeSelect = document.getElementById("districtType");
+                let typeText = typeSelect.options[typeSelect.selectedIndex].text.replace(/\s+/g, '_');
+                let distTag = selectedDist === "All" ? "All_Districts" : selectedDist.replace(/\s+/g, '_');
+
+                XLSX.writeFile(wb, `IRCTC_New_Registrations_${typeText}_${distTag}_${dateStr}.xlsx`);
+
+                btn.innerHTML = "✅ Downloaded";
+                setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 2000);
+            } catch (err) {
+                console.error("Excel export error:", err);
+                alert("Excel download lo error vachindi.");
+                btn.innerHTML = "❌ Failed";
+                setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 2000);
+            }
         }
     </script>
 </body>
