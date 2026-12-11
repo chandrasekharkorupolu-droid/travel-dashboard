@@ -156,6 +156,17 @@
     .vclk{cursor:pointer;transition:box-shadow .12s,filter .12s}
     .vclk:hover{box-shadow:inset 0 0 0 1.5px rgba(27,67,50,.45)!important;filter:brightness(.94)!important}
     .srv-pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:800;border:1px solid transparent}
+    .rem-inp{width:100%;min-width:145px;padding:4px 7px;border:1px solid var(--b);border-radius:5px;font-size:11.5px;font-weight:600;color:var(--c);background:#fff;outline:none;transition:border-color .14s,box-shadow .14s}
+    .rem-inp:focus{border-color:var(--f);box-shadow:0 0 0 2px rgba(27,67,50,.15);background:#fffef8}
+    .rem-inp::placeholder{color:#9ca3af;font-weight:500;font-style:italic}
+    .rem-inp.vle-rem{min-width:165px;font-size:11px;padding:4px 6px}
+    .rem-print{display:none;white-space:normal;text-align:left;font-size:10.5px;font-weight:700;color:#1f2937;line-height:1.25;max-width:185px;word-break:break-word}
+    .rem-cell{text-align:left;min-width:155px;max-width:210px;white-space:normal}
+    .rem-tog{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid var(--b);border-radius:6px;padding:0 9px;height:34px;font-size:11.5px;font-weight:800;color:var(--fd);cursor:pointer;user-select:none}
+    .rem-tog:hover{border-color:var(--f);background:var(--fs)}
+    .rem-tog input{width:14px;height:14px;cursor:pointer;accent-color:var(--f)}
+    #spocCaptureArea.spoc-exp .no-exp{display:none!important}
+    #spocCaptureArea.spoc-exp .rem-print{display:block!important}
     .mbody{flex:1;overflow:auto;padding:12px 14px}
     .ttbl{font-size:11.5px;width:100%}.ttbl th{padding:8px 6px;font-size:10px}.ttbl td{padding:6px;font-size:11.5px}
     .vnm{text-align:left;white-space:normal;min-width:140px;max-width:210px;line-height:1.25}
@@ -231,6 +242,9 @@
     /* ULTRA-COMPACT TIGHT SNAPSHOT MODE */
     html.exp,html.exp body{height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:var(--card)!important}
     html.exp .no-exp,html.exp .sbtn{display:none!important}
+    html.exp .rem-print{display:block!important}
+    html.exp.hide-rem .rem-col{display:none!important}
+    html.exp .rem-cell{min-width:120px!important;max-width:185px!important}
     html.exp .wrap{width:fit-content!important;min-width:860px!important;max-width:none!important;padding:14px 16px!important;gap:9px!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
     html.exp .hdr{padding:11px 15px!important}
     html.exp .hdr h1{font-size:17px!important}
@@ -305,6 +319,7 @@
         <div class="chip" id="dmFilterChip"><span id="dmFilterChipText">Filtered DM</span><button onclick="clearDmFilter()">✕</button></div>
       </div>
       <div class="grp">
+        <label class="rem-tog" title="Include DM Remarks column in Morning Snapshot PNG"><input type="checkbox" id="snapRemChk" checked> 📝 Remarks in PNG</label>
         <button class="btn bw" onclick="resetFilters()">↺ Reset</button>
         <button class="btn bd" onclick="clearSavedData()">🗑️ Clear Data</button>
       </div>
@@ -378,13 +393,13 @@
           <div class="grp">
             <div class="st-grp" id="modalStatusBtns"></div>
             <select id="modalDoneByFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">Done By: All</option><option value="DM">Done By: DM</option><option value="SPOC">Done By: SPOC</option></select>
-            <input type="text" id="modalSearch" class="inp" style="min-width:230px;" placeholder="🔍 Search CSC ID / USER_ID / VLE..." oninput="renderVleModalTable()">
+            <input type="text" id="modalSearch" class="inp" style="min-width:230px;" placeholder="🔍 Search CSC ID / USER_ID / VLE / Remarks..." oninput="renderVleModalTable()">
           </div>
           <span id="modalShownCount" style="font-size:11.5px;font-weight:800;color:var(--m);"></span>
         </div>
       </div>
       <div class="mbody"><div class="tscroll"><table class="ttbl"><thead><tr>
-        <th class="thd">#</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">DISTRICT</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">THIS YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd">DONE BY</th>
+        <th class="thd">#</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">DISTRICT</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">THIS YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd">DONE BY</th><th class="thd" style="min-width:170px;">REMARKS (MANUAL)</th>
       </tr></thead><tbody id="modalVleBody"></tbody></table></div></div>
     </div>
   </div>
@@ -427,6 +442,7 @@
               </div>
 
               <div class="p-list" id="pVerticalList"></div>
+              <div class="pnote" id="pDmRemBox" style="display:none;background:#e0f2fe;border-color:#7dd3fc;border-left-color:#0284c7;"></div>
               <div class="pnote" id="pNoteBox"></div>
             </div>
 
@@ -479,7 +495,8 @@
           <select id="spocRegDmSel" class="sel" style="min-width:190px;" title="Select District/DM for reference only"></select>
           <input type="text" id="spocRegCsc" class="inp" style="width:135px;" placeholder="CSC ID (opt)">
           <input type="text" id="spocRegVle" class="inp" style="width:175px;" placeholder="VLE Name (opt)">
-          <input type="text" id="spocRegMob" class="inp" style="width:125px;" placeholder="Mobile (opt)">
+          <input type="text" id="spocRegMob" class="inp" style="width:120px;" placeholder="Mobile (opt)">
+          <input type="text" id="spocRegRem" class="inp" style="width:160px;" autocomplete="off" placeholder="Remarks (manual)">
         </div>
         <button class="btn bs" style="height:31px;font-size:11.5px;" onclick="addSpocNewReg()">➕ Add SPOC New Reg</button>
       </div>
@@ -489,7 +506,7 @@
           <div class="hdr" style="padding:11px 16px;"><div><h1 style="font-size:16.5px;">STATE SPOC DIRECT FOLLOW-UP, ACTIVATION &amp; NEW REG REPORT</h1><p>Direct Conversions by Chandra Sekhara Babu (State Travel SPOC)</p></div><div class="hdr-r"><div class="hbadge" id="spocWeekBadge">📅 Week 1</div><div class="hdate" id="spocDateTxt">--</div></div></div>
           <div class="kgrid" id="spocKpiGrid"></div>
           <div class="tscroll"><table class="ttbl"><thead><tr>
-            <th class="thd">#</th><th class="thd">DISTRICT</th><th class="thd">DM (REF)</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd no-exp">ACTION</th>
+            <th class="thd">#</th><th class="thd">DISTRICT</th><th class="thd">DM (REF)</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd" style="min-width:165px;">REMARKS</th><th class="thd no-exp">ACTION</th>
           </tr></thead><tbody id="spocTableBody"></tbody></table></div>
           <div class="foot"><span>Note: Strictly State SPOC direct conversions only — excluded from DM achievement totals.</span><span>Chandra Sekhara Babu | CSC AP Travel Team</span></div>
         </div>
@@ -530,8 +547,9 @@
     var REG_THM = {h:"#0c4a6e",hx:"FF0C4A6E",sb:"#e0f2fe",st:"#0c4a6e",bd:"#7dd3fc",b:"#0284c7",bg1:"#f3faff",bg2:"#e5f3fc",sep:"#0284c7"};
 
     var IDB_NAME = "CSC_AP_MorningReview_IDB", IDB_STORE = "kv", IDB_KEY = "portalState_v4";
-    var SK_M="cscApMR_M3", SK_R="cscApMR_R3", SK_T="cscApMR_T3", SK_I="cscApMR_I3", SK_S="cscApMR_S3", SK_SN="cscApMR_SN3", SK_EA="cscApMR_EA3", SK_W="cscApMR_W3", SK_WKS="cscApMR_WKS4";
-    var masterRows=[], decNewRegsMap={}, extraAmcMap={}, spocNewRegs=[], verticalTargets={IRCTC:5,AMC:2,REDBUS:3,DEC_NEW_REG:2,CAP_BY_POOL:1}, verticals=["IRCTC","AMC"];
+    var SK_M="cscApMR_M3", SK_R="cscApMR_R3", SK_T="cscApMR_T3", SK_I="cscApMR_I3", SK_S="cscApMR_S3", SK_SN="cscApMR_SN3", SK_EA="cscApMR_EA3", SK_W="cscApMR_W3", SK_WKS="cscApMR_WKS4", SK_DR="cscApMR_DR4";
+    var masterRows=[], decNewRegsMap={}, extraAmcMap={}, dmRemarksMap={}, spocNewRegs=[], verticalTargets={IRCTC:5,AMC:2,REDBUS:3,DEC_NEW_REG:2,CAP_BY_POOL:1}, verticals=["IRCTC","AMC"];
+    var _saveTimer = null;
     var selectedWeeks=["W1"];
     var curDms=[], activeModalDm="", activeModalService="ALL", activeModalStatus="ALL", activeCardDm="", singleDm=null, latestCanvas=null;
     var isSyncedReady = false;
@@ -737,13 +755,20 @@
       }).catch(function(){return false;});
     }
 
+    function saveStoreSoon(){
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(function(){ saveStore(); }, 300);
+    }
+
     function saveStore(info){
+      clearTimeout(_saveTimer);
       var infoTxt = info || $("lastSyncInfo").innerText;
       if(info) $("lastSyncInfo").innerText = info;
       var payload = {
         masterRows: masterRows,
         decNewRegsMap: decNewRegsMap,
         extraAmcMap: extraAmcMap,
+        dmRemarksMap: dmRemarksMap,
         spocNewRegs: spocNewRegs,
         verticalTargets: verticalTargets,
         lastSyncInfo: infoTxt,
@@ -756,6 +781,7 @@
         localStorage.setItem(SK_M,JSON.stringify(masterRows));
         localStorage.setItem(SK_R,JSON.stringify(decNewRegsMap));
         localStorage.setItem(SK_EA,JSON.stringify(extraAmcMap));
+        localStorage.setItem(SK_DR,JSON.stringify(dmRemarksMap));
         localStorage.setItem(SK_SN,JSON.stringify(spocNewRegs));
         localStorage.setItem(SK_T,JSON.stringify(verticalTargets));
         localStorage.setItem(SK_WKS,JSON.stringify(selectedWeeks));
@@ -769,7 +795,7 @@
       var out=[];
       for(var i=0;i<(arr||[]).length;i++){
         var r=arr[i], sv=normSrv(r.service);
-        out.push({cscId:r.cscId||"",userId:r.userId||"",district:r.district||"",vleName:r.vleName||"",mobile:r.mobile||"",dmName:r.dmName||"Unassigned",service:sv,lastYear:String(parseInt(r.lastYear,10)||0),thisYear:String(parseInt(r.thisYear,10)||0),status:r.status||"Pending",weekTag:normWk(r.weekTag,r.status,sv),doneBy:normBy(r.doneBy),newlyMatched:false});
+        out.push({cscId:r.cscId||"",userId:r.userId||"",district:r.district||"",vleName:r.vleName||"",mobile:r.mobile||"",dmName:r.dmName||"Unassigned",service:sv,lastYear:String(parseInt(r.lastYear,10)||0),thisYear:String(parseInt(r.thisYear,10)||0),status:r.status||"Pending",weekTag:normWk(r.weekTag,r.status,sv),doneBy:normBy(r.doneBy),remarks:String(r.remarks||""),newlyMatched:false});
       }
       return out;
     }
@@ -782,6 +808,7 @@
           masterRows = hydrateRows(st.masterRows);
           decNewRegsMap = st.decNewRegsMap || {};
           extraAmcMap = st.extraAmcMap || {};
+          dmRemarksMap = (st.dmRemarksMap && typeof st.dmRemarksMap==="object") ? st.dmRemarksMap : {};
           spocNewRegs = Array.isArray(st.spocNewRegs) ? st.spocNewRegs : [];
           if(Array.isArray(st.selectedWeeks) && st.selectedWeeks.length) selectedWeeks = sortWeeks(st.selectedWeeks);
           else if(st.lastWeek && PRESETS[st.lastWeek]) selectedWeeks = PRESETS[st.lastWeek].slice();
@@ -799,6 +826,7 @@
               masterRows = hydrateRows(arr);
               var sr=localStorage.getItem(SK_R); if(sr){var pr=JSON.parse(sr);for(var dm in pr)decNewRegsMap[dm]=(typeof pr[dm]==="object"&&pr[dm])?pr[dm]:{W1:parseInt(pr[dm],10)||0,W2:0,W3:0,W4:0,W5:0};}
               var sea=localStorage.getItem(SK_EA); if(sea){var pea=JSON.parse(sea);for(var edm in pea)extraAmcMap[edm]=(typeof pea[edm]==="object"&&pea[edm])?pea[edm]:{W1:parseInt(pea[edm],10)||0,W2:0,W3:0,W4:0,W5:0};}
+              var sdr=localStorage.getItem(SK_DR); if(sdr){var pdr=JSON.parse(sdr);if(pdr&&typeof pdr==="object")dmRemarksMap=pdr;}
               var ssn=localStorage.getItem(SK_SN); if(ssn){var psn=JSON.parse(ssn);if(Array.isArray(psn))spocNewRegs=psn;}
               var swks=localStorage.getItem(SK_WKS);
               var sw=localStorage.getItem(SK_W);
@@ -858,7 +886,7 @@
           }
           var hdr=rows[hdrIdx].map(function(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");});
           function fc(ps,fb){for(var p=0;p<ps.length;p++)for(var c=0;c<hdr.length;c++)if(hdr[c]===ps[p]||hdr[c].indexOf(ps[p])>-1)return c;return fb;}
-          var iC=fc(["cscid"],0),iU=fc(["userid","irctcid"],1),iD=fc(["districtname","district"],2),iV=fc(["vlename"],3),iM=fc(["mobile","phone"],4),iDm=fc(["dmname","employeename","empname"],5),iS=fc(["service","vertical","type"],6),iL=fc(["lastyear","fy2526"],7),iT=fc(["thisyear","fy2627"],8),iSt=fc(["status","remarks"],9),iW=fc(["week","weektag"],10),iB=fc(["doneby","credit"],11);
+          var iC=fc(["cscid"],0),iU=fc(["userid","irctcid"],1),iD=fc(["districtname","district"],2),iV=fc(["vlename"],3),iM=fc(["mobile","phone"],4),iDm=fc(["dmname","employeename","empname"],5),iS=fc(["service","vertical","type"],6),iL=fc(["lastyear","fy2526"],7),iT=fc(["thisyear","fy2627"],8),iSt=fc(["status"],9),iW=fc(["week","weektag"],10),iB=fc(["doneby","credit"],11),iRm=fc(["remarks","remark","notes","note"],-1);
           var defW=getTagWk(); masterRows=[];
           for(var i=hdrIdx+1;i<rows.length;i++){
             var r=rows[i]; if(!r||!r.length)continue;
@@ -866,8 +894,9 @@
             if(!csc&&!uid&&!dm)continue; if(dm.toUpperCase().indexOf("TOTAL")>-1)continue;
             var sv=normSrv(r[iS]||"IRCTC"), st=String(r[iSt]||"Pending").trim()||"Pending";
             var rw=(iW>-1&&r.length>iW)?String(r[iW]||"").trim():"", rb=(iB>-1&&r.length>iB)?String(r[iB]||"").trim():"DM";
+            var rm=(iRm>-1&&iRm!==iSt&&r.length>iRm)?String(r[iRm]||"").trim():"";
             var dn=isDone({status:st,service:sv});
-            masterRows.push({cscId:csc,userId:uid,district:String(r[iD]||"").trim(),vleName:String(r[iV]||"").trim(),mobile:cleanId(r[iM]),dmName:dm||"Unassigned",service:sv,lastYear:String(parseInt(r[iL],10)||0),thisYear:String(parseInt(r[iT],10)||0),status:st,weekTag:dn?(normWk(rw,st,sv)||defW):"",doneBy:normBy(rb),newlyMatched:false});
+            masterRows.push({cscId:csc,userId:uid,district:String(r[iD]||"").trim(),vleName:String(r[iV]||"").trim(),mobile:cleanId(r[iM]),dmName:dm||"Unassigned",service:sv,lastYear:String(parseInt(r[iL],10)||0),thisYear:String(parseInt(r[iT],10)||0),status:st,weekTag:dn?(normWk(rw,st,sv)||defW):"",doneBy:normBy(rb),remarks:rm,newlyMatched:false});
           }
           var regSh="";
           for(var rs=0;rs<wb.SheetNames.length;rs++){var sn=wb.SheetNames[rs].toLowerCase();if(sn.indexOf("dec_new")>-1||sn==="new_regs"){regSh=wb.SheetNames[rs];break;}}
@@ -913,8 +942,18 @@
                 vleName: String(sr[4]||"New VLE Reg").trim(),
                 mobile: cleanId(sr[5]),
                 weekTag: VALID_WEEKS.indexOf(String(sr[6]||"").trim().toUpperCase())>-1 ? String(sr[6]).trim().toUpperCase() : "W1",
+                remarks: String(sr[8]||"").trim(),
                 creditedToDm: false
               });
+            }
+          }
+          var dmRemSh="";
+          for(var drs=0;drs<wb.SheetNames.length;drs++){var drn=wb.SheetNames[drs].toLowerCase();if(drn.indexOf("dm_remark")>-1||drn==="dmremarks"){dmRemSh=wb.SheetNames[drs];break;}}
+          if(dmRemSh){
+            var drw=XLSX.utils.sheet_to_json(wb.Sheets[dmRemSh],{header:1,defval:"",raw:false});
+            for(var dri=1;dri<drw.length;dri++){
+              var dnm=String(drw[dri][0]||"").trim(), drem=String(drw[dri][1]||"").trim();
+              if(dnm && dnm.toUpperCase().indexOf("TOTAL")===-1) dmRemarksMap[dnm]=drem;
             }
           }
           for(var ts=0;ts<wb.SheetNames.length;ts++){
@@ -1089,14 +1128,14 @@
             '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:1px solid '+t.bd+';">PEND</th>' +
             '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:3px solid '+t.sep+';">%</th>';
       }
-      r1+='<th colspan="4" style="background:'+REG_THM.h+';border-right:3px solid '+REG_THM.sep+';">NEW REGS (TGT: '+regTgt+')</th><th rowspan="2" class="thd">STATUS</th><th rowspan="2" class="thd no-exp">ACTIONS</th></tr>';
+      r1+='<th colspan="4" style="background:'+REG_THM.h+';border-right:3px solid '+REG_THM.sep+';">NEW REGS (TGT: '+regTgt+')</th><th rowspan="2" class="thd">STATUS</th><th rowspan="2" class="thd rem-col" style="min-width:155px;">REMARKS</th><th rowspan="2" class="thd no-exp">ACTIONS</th></tr>';
       r2+='<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">TGT</th>' +
           '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">ACH</th>' +
           '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">PEND</th>' +
           '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:3px solid '+REG_THM.sep+';">%</th></tr>';
       $("summaryHead").innerHTML=r1+r2;
 
-      var cols=8+verticals.length*5, allDms=buildSummary(), tb=$("summaryBody"), tf=$("summaryFoot");
+      var cols=9+verticals.length*5, allDms=buildSummary(), tb=$("summaryBody"), tf=$("summaryFoot");
       if(!allDms.length){
         curDms=[]; tb.innerHTML='<tr><td colspan="'+cols+'" style="padding:36px;color:var(--m);font-weight:800;">📁 Step 1: Upload your <strong>Master Excel</strong> → Step 2: Upload <strong>Daily Txns CSV</strong> to cross-check &amp; generate the Morning Review.</td></tr>';
         tf.innerHTML=""; renderKpis([],0); return;
@@ -1196,6 +1235,7 @@
            '<td class="'+(rp===0?'pd':'pp')+'" style="background:'+regTint+';">'+rp+'</td>' +
            '<td class="'+rPctCls+'" style="'+rPctBg+regSep+'">'+rPct+'%</td>' +
            '<td class="'+stCellCls+'">'+sb+'</td>' +
+           '<td class="rem-cell rem-col"><input type="text" class="rem-inp no-exp" autocomplete="off" placeholder="Type remark..." value="'+esc(dmRemarksMap[d.dmName]||"")+'" oninput="updDmRem(\''+sd+'\',this)" onblur="saveStore()"><span class="rem-print">'+esc(dmRemarksMap[d.dmName]||"—")+'</span></td>' +
            '<td class="no-exp"><button class="mbtn cb" onclick="openDmCardModal(\''+sd+'\')">🖼️ Card</button><button class="mbtn" onclick="openVleModal(\''+sd+'\')">📋 VLEs</button><button class="mbtn dl" onclick="downloadDmExcel(\''+sd+'\')">📥 Excel</button></td></tr>';
       }
       tb.innerHTML=h;
@@ -1217,7 +1257,7 @@
                      '<td style="color:#7dd3fc!important;">'+gt.ra+'</td>' +
                      '<td style="color:#f87171!important;">'+gt.rp+'</td>' +
                      '<td style="color:#fde68a!important;border-right:3px solid '+REG_THM.sep+'!important;">'+grPct+'%</td>' +
-                     '<td style="color:#e6c885!important;">'+(stg?Math.round(sac/stg*100):0)+'%</td><td class="no-exp">--</td></tr>';
+                     '<td style="color:#e6c885!important;">'+(stg?Math.round(sac/stg*100):0)+'%</td><td class="rem-col" style="color:#d5cfbe!important;">--</td><td class="no-exp">--</td></tr>';
       }else tf.innerHTML="";
     }
 
@@ -1241,6 +1281,14 @@
       h+='<div class="kcard" style="border-left-color:'+REG_THM.h+';"><span class="klbl">DM Dec New Regs ('+regTgt+'/DM)</span><div class="kval-row"><span class="kval" style="color:'+REG_THM.h+';">'+ra+' / '+rt+'</span><span class="kpct-pill" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-color:'+REG_THM.bd+';">'+rpct+'%</span></div><span class="ksub">'+rpct+'% DM Achieved | Pending: '+Math.max(0,rt-ra)+'</span></div>';
       h+='<div class="kcard kz"><span class="klbl">Zero-Achiever DMs</span><span class="kval" style="color:#dc2626;">'+zc+'</span><span class="ksub">Out of '+dms.length+' DM(s)</span></div>';
       $("dynamicKpiGrid").innerHTML=h;
+    }
+
+    function updDmRem(dm, inp){
+      var v = inp.value;
+      dmRemarksMap[dm] = v;
+      var sp = inp.nextElementSibling;
+      if(sp) sp.textContent = v.trim() || "—";
+      saveStoreSoon();
     }
 
     function chgReg(dm,dlt){
@@ -1325,6 +1373,9 @@
       $("phPend").innerText=totPend; $("phPend").className="ph-val "+(totPend===0?"ok":"bad");
       $("phPct").innerText=ovPct+"%";
       $("pStatusPill").innerHTML=met?'<span class="bok">✅ MET</span>':(zero?'<span class="bzr">🔴 ZERO</span>':'<span class="bpt">🔵 WIP</span>');
+      var dmRem=(dmRemarksMap[dmObj.dmName]||"").trim();
+      if(dmRem){ $("pDmRemBox").innerHTML='<strong style="color:#0c4a6e;">📝 Review Remark:</strong> '+esc(dmRem); $("pDmRemBox").style.display="block"; }
+      else{ $("pDmRemBox").style.display="none"; }
       var nt=($("cardCustomNote").value||"").trim();
       $("pNoteBox").innerHTML="<strong>📌 Focus Note:</strong> "+esc(nt); $("pNoteBox").style.display=nt?"block":"none";
 
@@ -1375,6 +1426,7 @@
       var csc=$("spocRegCsc").value.trim()||"--";
       var vle=$("spocRegVle").value.trim()||"New VLE Registration";
       var mob=$("spocRegMob").value.trim()||"--";
+      var rem=$("spocRegRem").value.trim();
       var wk=getTagWk();
       var dist="Andhra Pradesh";
       if(dm!=="State Direct"){
@@ -1382,9 +1434,9 @@
           if(masterRows[i].dmName===dm && masterRows[i].district){dist=masterRows[i].district;break;}
         }
       }
-      spocNewRegs.push({id:"sr_"+Date.now()+"_"+Math.floor(Math.random()*1000),district:dist,dmName:dm,cscId:csc,vleName:vle,mobile:mob,weekTag:wk,creditedToDm:false});
+      spocNewRegs.push({id:"sr_"+Date.now()+"_"+Math.floor(Math.random()*1000),district:dist,dmName:dm,cscId:csc,vleName:vle,mobile:mob,weekTag:wk,remarks:rem,creditedToDm:false});
       isSyncedReady=true;
-      $("spocRegCsc").value=""; $("spocRegVle").value=""; $("spocRegMob").value="";
+      $("spocRegCsc").value=""; $("spocRegVle").value=""; $("spocRegMob").value=""; $("spocRegRem").value="";
       saveStore(); renderDashboard(); renderSpocModal();
       showToast("⭐ SPOC New Reg logged in "+wk+"!");
     }
@@ -1444,28 +1496,38 @@
       $("spocKpiGrid").innerHTML=kh;
 
       if(!grandTotal){
-        $("spocTableBody").innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--m);font-weight:800;">No SPOC conversions logged for selected period.</td></tr>';
+        $("spocTableBody").innerHTML='<tr><td colspan="13" style="padding:24px;color:var(--m);font-weight:800;">No SPOC conversions logged for selected period.</td></tr>';
         return;
       }
 
       var rowsHtml = "", sno = 1;
       for(var a=0;a<items.length;a++){
-        var r=items[a].r;
-        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(r.district)+'</td><td style="text-align:left;">'+esc(r.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(r.cscId)+'</td><td style="font-family:monospace;color:#7c4a12;font-weight:800;">'+esc(r.userId)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+esc(r.lastYear)+'</td><td><span class="wtag">'+esc(r.weekTag||"--")+'</span></td><td><span class="bok">'+esc(r.status)+'</span></td><td class="no-exp"><button class="mbtn" onclick="revertSpoc('+items[a].i+')">↩️ DM</button></td></tr>';
+        var r=items[a].r, gIdx=items[a].i;
+        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(r.district)+'</td><td style="text-align:left;">'+esc(r.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(r.cscId)+'</td><td style="font-family:monospace;color:#7c4a12;font-weight:800;">'+esc(r.userId)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+esc(r.lastYear)+'</td><td><span class="wtag">'+esc(r.weekTag||"--")+'</span></td><td><span class="bok">'+esc(r.status)+'</span></td><td class="rem-cell"><input type="text" class="rem-inp vle-rem no-exp" autocomplete="off" placeholder="Type remark..." value="'+esc(r.remarks||"")+'" oninput="updVleRem('+gIdx+',this)" onblur="saveStore()"><span class="rem-print">'+esc(r.remarks||"—")+'</span></td><td class="no-exp"><button class="mbtn" onclick="revertSpoc('+gIdx+')">↩️ DM</button></td></tr>';
       }
       for(var b=0;b<regItems.length;b++){
         var nr=regItems[b];
-        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(nr.district)+'</td><td style="text-align:left;">'+esc(nr.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(nr.cscId)+'</td><td style="color:var(--m);">NEW</td><td class="vnm">'+esc(nr.vleName)+'</td><td>'+esc(nr.mobile)+'</td><td style="font-weight:900;color:#164e63;">NEW REG</td><td>0</td><td><span class="wtag">'+esc(nr.weekTag)+'</span></td><td><span class="breg">REGISTERED</span></td><td class="no-exp"><button class="mbtn del" onclick="deleteSpocNewReg(\''+jsArg(nr.id)+'\')">🗑️ Del</button></td></tr>';
+        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(nr.district)+'</td><td style="text-align:left;">'+esc(nr.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(nr.cscId)+'</td><td style="color:var(--m);">NEW</td><td class="vnm">'+esc(nr.vleName)+'</td><td>'+esc(nr.mobile)+'</td><td style="font-weight:900;color:#164e63;">NEW REG</td><td>0</td><td><span class="wtag">'+esc(nr.weekTag)+'</span></td><td><span class="breg">REGISTERED</span></td><td class="rem-cell"><input type="text" class="rem-inp vle-rem no-exp" autocomplete="off" placeholder="Type remark..." value="'+esc(nr.remarks||"")+'" oninput="updSpocRegRem(\''+jsArg(nr.id)+'\',this)" onblur="saveStore()"><span class="rem-print">'+esc(nr.remarks||"—")+'</span></td><td class="no-exp"><button class="mbtn del" onclick="deleteSpocNewReg(\''+jsArg(nr.id)+'\')">🗑️ Del</button></td></tr>';
       }
       $("spocTableBody").innerHTML=rowsHtml;
     }
 
+    function updSpocRegRem(regId, inp){
+      var v = inp.value;
+      for(var i=0;i<spocNewRegs.length;i++){
+        if(spocNewRegs[i].id===regId){ spocNewRegs[i].remarks=v; break; }
+      }
+      var sp = inp.nextElementSibling;
+      if(sp) sp.textContent = v.trim() || "—";
+      saveStoreSoon();
+    }
+
     function downloadSpocSnapshot(){
       if(typeof html2canvas==="undefined"){showToast("⏳ Image library loading...");return;}
-      var a=$("spocCaptureArea"), hs=a.querySelectorAll(".no-exp"), b=$("dlSpocImgBtn"), o=b.innerHTML;
-      b.innerHTML="⏳ Capturing..."; for(var i=0;i<hs.length;i++)hs[i].style.display="none";
+      var a=$("spocCaptureArea"), b=$("dlSpocImgBtn"), o=b.innerHTML;
+      b.innerHTML="⏳ Capturing..."; a.classList.add("spoc-exp");
       var ts=a.querySelector(".tscroll"); if(ts){ts.style.maxHeight="none";ts.style.overflow="visible";}
-      setTimeout(function(){html2canvas(a,{scale:2,useCORS:true,backgroundColor:"#faf8f2"}).then(function(c){for(var i=0;i<hs.length;i++)hs[i].style.display="";if(ts){ts.style.maxHeight="";ts.style.overflow="";}var l=document.createElement("a");l.download="SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".png";l.href=c.toDataURL("image/png");l.click();b.innerHTML=o;showToast("📸 SPOC PNG downloaded!");});},140);
+      setTimeout(function(){html2canvas(a,{scale:2,useCORS:true,backgroundColor:"#faf8f2"}).then(function(c){a.classList.remove("spoc-exp");if(ts){ts.style.maxHeight="";ts.style.overflow="";}var l=document.createElement("a");l.download="SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".png";l.href=c.toDataURL("image/png");l.click();b.innerHTML=o;showToast("📸 SPOC PNG downloaded!");}).catch(function(){a.classList.remove("spoc-exp");if(ts){ts.style.maxHeight="";ts.style.overflow="";}b.innerHTML=o;});},140);
     }
 
     function downloadSpocExcel(){
@@ -1473,7 +1535,7 @@
       var regs=getFilteredSpocNewRegs();
       for(var i=0;i<regs.length;i++){
         var nr=regs[i];
-        rows.push({cscId:nr.cscId,userId:"NEW",district:nr.district,vleName:nr.vleName,mobile:nr.mobile,dmName:nr.dmName,service:"NEW REG",lastYear:"0",thisYear:"0",status:"REGISTERED",weekTag:nr.weekTag,doneBy:"SPOC"});
+        rows.push({cscId:nr.cscId,userId:"NEW",district:nr.district,vleName:nr.vleName,mobile:nr.mobile,dmName:nr.dmName,service:"NEW REG",lastYear:"0",thisYear:"0",status:"REGISTERED",weekTag:nr.weekTag,doneBy:"SPOC",remarks:nr.remarks||""});
       }
       if(!rows.length){showToast("⚠️ No SPOC records!");return;}
       exportStyledRows(rows,"SPOC_Direct_Work","SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".xlsx");
@@ -1510,7 +1572,7 @@
         if(r.dmName !== activeModalDm) continue;
         var sv = normSrv(r.service);
         if(bf!=="ALL" && r.doneBy!==bf) continue;
-        if(q && (r.cscId+" "+r.userId+" "+r.vleName+" "+r.district+" "+r.mobile).toLowerCase().indexOf(q)===-1) continue;
+        if(q && (r.cscId+" "+r.userId+" "+r.vleName+" "+r.district+" "+r.mobile+" "+(r.remarks||"")).toLowerCase().indexOf(q)===-1) continue;
 
         totDmRows++;
         vCounts[sv] = (vCounts[sv]||0) + 1;
@@ -1545,15 +1607,22 @@
 
       arr.sort(function(a,b){return sortVle(a.r,b.r);});
       if(!arr.length){
-        $("modalVleBody").innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--m);font-weight:800;">No matching VLEs for this selection.</td></tr>';
+        $("modalVleBody").innerHTML='<tr><td colspan="13" style="padding:24px;color:var(--m);font-weight:800;">No matching VLEs for this selection.</td></tr>';
         return;
       }
       $("modalVleBody").innerHTML=arr.map(function(x,k){
         var r=x.r, g=x.i, sv=normSrv(r.service), su=String(r.status||"Pending").trim().toUpperCase(), sc=su==="ACTIVATED"?"sa":(su==="COMPLETED"?"sc":"sp");
         var vt = getThm(Math.max(0, verticals.indexOf(sv)));
         var srvBadge = '<span class="srv-pill" style="background:'+vt.sb+';color:'+vt.st+';border-color:'+vt.bd+';">'+esc(sv)+'</span>';
-        return'<tr><td>'+(k+1)+'</td><td style="font-family:monospace;font-weight:800;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;font-weight:800;color:#7c4a12;">'+esc(r.userId)+(r.newlyMatched?'<span class="ntag">Today</span>':'')+'</td><td>'+esc(r.district)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td>'+srvBadge+'</td><td>'+esc(r.lastYear)+'</td><td>'+esc(r.thisYear)+'</td><td>'+(r.weekTag?'<span class="wtag">'+esc(r.weekTag)+'</span>':'--')+'</td><td><select class="ssel '+sc+'" onchange="updSt('+g+',this.value)"><option value="Pending"'+(su!=="ACTIVATED"&&su!=="COMPLETED"?' selected':'')+'>Pending</option><option value="ACTIVATED"'+(su==="ACTIVATED"?' selected':'')+'>ACTIVATED</option><option value="COMPLETED"'+(su==="COMPLETED"?' selected':'')+'>COMPLETED</option></select></td><td><select class="ssel '+(r.doneBy==="SPOC"?'bs2':'')+'" onchange="updBy('+g+',this.value)"><option value="DM"'+(r.doneBy!=="SPOC"?' selected':'')+'>DM</option><option value="SPOC"'+(r.doneBy==="SPOC"?' selected':'')+'>SPOC</option></select></td></tr>';
+        return'<tr><td>'+(k+1)+'</td><td style="font-family:monospace;font-weight:800;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;font-weight:800;color:#7c4a12;">'+esc(r.userId)+(r.newlyMatched?'<span class="ntag">Today</span>':'')+'</td><td>'+esc(r.district)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td>'+srvBadge+'</td><td>'+esc(r.lastYear)+'</td><td>'+esc(r.thisYear)+'</td><td>'+(r.weekTag?'<span class="wtag">'+esc(r.weekTag)+'</span>':'--')+'</td><td><select class="ssel '+sc+'" onchange="updSt('+g+',this.value)"><option value="Pending"'+(su!=="ACTIVATED"&&su!=="COMPLETED"?' selected':'')+'>Pending</option><option value="ACTIVATED"'+(su==="ACTIVATED"?' selected':'')+'>ACTIVATED</option><option value="COMPLETED"'+(su==="COMPLETED"?' selected':'')+'>COMPLETED</option></select></td><td><select class="ssel '+(r.doneBy==="SPOC"?'bs2':'')+'" onchange="updBy('+g+',this.value)"><option value="DM"'+(r.doneBy!=="SPOC"?' selected':'')+'>DM</option><option value="SPOC"'+(r.doneBy==="SPOC"?' selected':'')+'>SPOC</option></select></td><td class="rem-cell"><input type="text" class="rem-inp vle-rem" autocomplete="off" placeholder="Enter call remark..." value="'+esc(r.remarks||"")+'" oninput="updVleRem('+g+',this)" onblur="saveStore()"></td></tr>';
       }).join("");
+    }
+    function updVleRem(i, inp){
+      var r = masterRows[i]; if(!r) return;
+      r.remarks = inp.value;
+      var sp = inp.nextElementSibling;
+      if(sp && sp.classList.contains("rem-print")) sp.textContent = inp.value.trim() || "—";
+      saveStoreSoon();
     }
     function updSt(i,v){var r=masterRows[i];if(!r)return;r.status=v;r.newlyMatched=false;r.weekTag=(v==="ACTIVATED"||v==="COMPLETED")?(r.weekTag||getTagWk()):"";saveStore();renderDashboard();renderVleModalTable();showToast("✅ Updated: "+r.vleName);}
     function updBy(i,v){var r=masterRows[i];if(!r)return;r.doneBy=v;if(v==="SPOC"&&!isDone(r)){r.status=isAmc(r.service)?"COMPLETED":"ACTIVATED";r.weekTag=getTagWk();}saveStore();renderDashboard();renderVleModalTable();showToast(v==="SPOC"?"⭐ Moved to SPOC Report (excluded from DM)":"✅ Credited to DM");}
@@ -1599,7 +1668,7 @@
           left:{style:"medium",color:{argb:"FFC5A059"}}, right:{style:"medium",color:{argb:"FFC5A059"}}
         });
 
-        ws.mergeCells(1, 3, 1, 12);
+        ws.mergeCells(1, 3, 1, 13);
         var banCell = ws.getCell(1, 3);
         banCell.value = (opts.bannerTitle || name) + "   |   🔴 PENDING: " + pendCnt + " (TOP)   |   ✅ DONE: " + doneCnt + " (BOTTOM)   |   TOTAL: " + rows.length;
         banCell.fill = { type:"pattern", pattern:"solid", fgColor:{ argb: opts.bannerFill || "FF1B4332" } };
@@ -1608,8 +1677,8 @@
         ws.getRow(1).height = 30;
       }
 
-      var hdr=["CSC ID","USER_ID","District Name","VLE Name","Mobile","DM Name","Service","Last Year","This Year","Status","Week","Done By"];
-      var mw=[18,19,18,28,15,25,13,11,11,15,10,12], ml=hdr.map(function(h,i){return Math.max(h.length+4,mw[i]);});
+      var hdr=["CSC ID","USER_ID","District Name","VLE Name","Mobile","DM Name","Service","Last Year","This Year","Status","Week","Done By","Remarks"];
+      var mw=[18,19,18,28,15,25,13,11,11,15,10,12,30], ml=hdr.map(function(h,i){return Math.max(h.length+4,mw[i]);});
       var hr=ws.getRow(hdrRowNum);
       hr.values = hdr;
       hr.height = 26;
@@ -1621,19 +1690,19 @@
       });
 
       if(!hasBanner && opts.backInM1){
-        var m1 = ws.getCell(1, 13);
-        m1.value = { text: "⬅️ Abstract", hyperlink: "#'Abstract'!A1", tooltip: "Return to Abstract" };
-        m1.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FF122D22" } };
-        m1.font = { name:"Calibri", size:11, bold:true, color:{ argb:"FFE6C885" } };
-        m1.alignment = { vertical:"middle", horizontal:"center" };
-        m1.border = { top:{style:"thin",color:{argb:"FFC5A059"}}, bottom:{style:"medium",color:{argb:"FFC5A059"}}, left:{style:"thin",color:{argb:"FFC5A059"}}, right:{style:"thin",color:{argb:"FFC5A059"}} };
+        var n1 = ws.getCell(1, 14);
+        n1.value = { text: "⬅️ Abstract", hyperlink: "#'Abstract'!A1", tooltip: "Return to Abstract" };
+        n1.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FF122D22" } };
+        n1.font = { name:"Calibri", size:11, bold:true, color:{ argb:"FFE6C885" } };
+        n1.alignment = { vertical:"middle", horizontal:"center" };
+        n1.border = { top:{style:"thin",color:{argb:"FFC5A059"}}, bottom:{style:"medium",color:{argb:"FFC5A059"}}, left:{style:"thin",color:{argb:"FFC5A059"}}, right:{style:"thin",color:{argb:"FFC5A059"}} };
       }
 
       var bd={top:{style:"thin",color:{argb:"FFD5CFBE"}},left:{style:"thin",color:{argb:"FFD5CFBE"}},right:{style:"thin",color:{argb:"FFD5CFBE"}},bottom:{style:"thin",color:{argb:"FFD5CFBE"}}};
 
       if(!rows.length){
         var erIdx = hdrRowNum + 1;
-        ws.mergeCells(erIdx, 1, erIdx, 12);
+        ws.mergeCells(erIdx, 1, erIdx, 13);
         var ec = ws.getCell(erIdx, 1);
         ec.value = "No VLEs assigned in this vertical.";
         ec.font = { name:"Calibri", size:11, italic:true, color:{ argb:"FF64748B" } };
@@ -1642,17 +1711,17 @@
       }else{
         for(var idx=0;idx<rows.length;idx++){
           var r=rows[idx], sv=normSrv(r.service), st=String(r.status||"Pending").trim().toUpperCase(), by=normBy(r.doneBy);
-          var vals=[cleanId(r.cscId),String(r.userId||"").trim(),String(r.district||"").trim(),String(r.vleName||"").trim(),cleanId(r.mobile),String(r.dmName||"").trim(),sv,parseInt(r.lastYear,10)||0,parseInt(r.thisYear,10)||0,st,String(r.weekTag||"").trim(),by];
+          var vals=[cleanId(r.cscId),String(r.userId||"").trim(),String(r.district||"").trim(),String(r.vleName||"").trim(),cleanId(r.mobile),String(r.dmName||"").trim(),sv,parseInt(r.lastYear,10)||0,parseInt(r.thisYear,10)||0,st,String(r.weekTag||"").trim(),by,String(r.remarks||"").trim()];
           var rw=ws.getRow(hdrRowNum + 1 + idx);
           rw.values = vals;
           rw.height = 22;
           var doneFlag = isDone(r);
           var bg = doneFlag ? (idx%2===0?"FFF1F8F4":"FFE8F3EC") : (idx%2===0?"FFFFFFFF":"FFFFF9F5");
           var vt = sv==="NEW REG" ? {xf:"FFE0F2FE",xt:"FF075985"} : getThm(Math.max(0,verticals.indexOf(sv)));
-          for(var ci=0;ci<vals.length;ci++){var l=String(vals[ci]).length+4;if(l>ml[ci])ml[ci]=Math.min(l,42);}
+          for(var ci=0;ci<vals.length;ci++){var l=String(vals[ci]).length+4;if(l>ml[ci])ml[ci]=Math.min(l,ci===12?48:42);}
           (function(rBg,rSt,rBy,rVt){
             rw.eachCell({includeEmpty:true},function(c,n){
-              if(n>12)return;
+              if(n>13)return;
               c.border=bd; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:rBg}}; c.font={name:"Calibri",size:11,color:{argb:"FF141A17"}}; c.alignment={vertical:"middle",horizontal:"center"};
               if(n===1){c.numFmt="@";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF164E63"}};}
               else if(n===2){c.numFmt="@";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF7C4A12"}};}
@@ -1667,6 +1736,7 @@
                 c.fill={type:"pattern",pattern:"solid",fgColor:{argb:sFill}};c.font={name:"Calibri",size:11,bold:true,color:{argb:sTxt}};
               }
               else if(n===12&&rBy==="SPOC"){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF164E63"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};}
+              else if(n===13){c.alignment={vertical:"middle",horizontal:"left",indent:1,wrapText:true};c.font={name:"Calibri",size:10.5,color:{argb:"FF1F2937"}};}
             });
           })(bg,st,by,vt);
         }
@@ -1675,7 +1745,7 @@
       var colsCfg = ml.map(function(w){return{width:w};});
       if(!hasBanner && opts.backInM1) colsCfg.push({width:16});
       ws.columns = colsCfg;
-      ws.autoFilter = { from: "A"+hdrRowNum, to: "L"+hdrRowNum };
+      ws.autoFilter = { from: "A"+hdrRowNum, to: "M"+hdrRowNum };
     }
 
     function buildAbstractSheet(wb, cfg){
@@ -1950,7 +2020,7 @@
       var wb = new ExcelJS.Workbook();
       buildAbstractSheet(wb, {
         title: "CSC AP TRAVEL TARGETS — " + dm.toUpperCase(),
-        subtitle: "Report Period: " + getPeriodLabel() + "   |   Date: " + dStrNow() + "   |   Pending VLEs on TOP, Activated at BOTTOM",
+        subtitle: "Report Period: " + getPeriodLabel() + "   |   Date: " + dStrNow() + ((dmRemarksMap[dm]||"").trim() ? ("   |   📝 Remark: " + (dmRemarksMap[dm]||"").trim()) : "   |   Enter Remarks manually in Col M"),
         allSheetName: "All_VLEs",
         totalPool: dmRows.length,
         vertMeta: vertMeta,
@@ -1988,7 +2058,7 @@
       var totRegTgt = allDms.length * regTgtPerDm, totRegAch = 0;
       for(var r0=0;r0<allDms.length;r0++) totRegAch += allDms[r0].newRegTotal;
 
-      var used = {"ABSTRACT":true,"MASTER_DATA":true,"DEC_NEW_REGS":true,"EXTRA_AMC":true,"SPOC_NEW_REGS":true,"TARGETS_CONFIG":true};
+      var used = {"ABSTRACT":true,"MASTER_DATA":true,"DEC_NEW_REGS":true,"EXTRA_AMC":true,"DM_REMARKS":true,"SPOC_NEW_REGS":true,"TARGETS_CONFIG":true};
       var vertMeta = [];
 
       for(var i=0;i<verticals.length;i++){
@@ -2044,15 +2114,21 @@
       Object.keys(dmSet).sort().forEach(function(dm){var o=ensureExtraAmc(dm);wsEa.addRow([dm,o.W1,o.W2,o.W3,o.W4,o.W5,getExtraAmcTot(dm)]);});
       wsEa.columns=[{width:30},{width:10},{width:10},{width:10},{width:10},{width:10},{width:18}];
 
+      var wsDr=wb.addWorksheet("DM_Remarks",{views:[{state:"frozen",ySplit:1}]});
+      var hDr=wsDr.addRow(["DM Name","Remarks"]); hDr.height=26;
+      hDr.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0C4A6E"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};});
+      Object.keys(dmSet).sort().forEach(function(dm){var rDr=wsDr.addRow([dm,String(dmRemarksMap[dm]||"").trim()]);rDr.getCell(2).alignment={vertical:"middle",horizontal:"left",wrapText:true};});
+      wsDr.columns=[{width:30},{width:50}];
+
       var ws4=wb.addWorksheet("SPOC_New_Regs",{views:[{state:"frozen",ySplit:1}]});
-      var h4=ws4.addRow(["ID","District Name","DM (Ref)","CSC ID","VLE Name","Mobile","Week","Credited To DM"]); h4.height=26;
+      var h4=ws4.addRow(["ID","District Name","DM (Ref)","CSC ID","VLE Name","Mobile","Week","Credited To DM","Remarks"]); h4.height=26;
       h4.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF164E63"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};});
       for(var s=0;s<spocNewRegs.length;s++){
         var nr=spocNewRegs[s];
-        var rr=ws4.addRow([nr.id,nr.district,nr.dmName,nr.cscId,nr.vleName,nr.mobile,nr.weekTag,"NO"]);
-        rr.getCell(4).numFmt="@"; rr.getCell(6).numFmt="@";
+        var rr=ws4.addRow([nr.id,nr.district,nr.dmName,nr.cscId,nr.vleName,nr.mobile,nr.weekTag,"NO",String(nr.remarks||"").trim()]);
+        rr.getCell(4).numFmt="@"; rr.getCell(6).numFmt="@"; rr.getCell(9).alignment={vertical:"middle",horizontal:"left",wrapText:true};
       }
-      ws4.columns=[{width:18},{width:20},{width:26},{width:18},{width:26},{width:15},{width:10},{width:16}];
+      ws4.columns=[{width:18},{width:20},{width:26},{width:18},{width:26},{width:15},{width:10},{width:16},{width:32}];
 
       var ws3=wb.addWorksheet("Targets_Config"); ws3.addRow(["Vertical","Target"]);
       for(var v0=0;v0<verticals.length;v0++)ws3.addRow([verticals[v0],getDefTgt(verticals[v0])]);
@@ -2069,7 +2145,9 @@
       var sy=window.scrollY, sx=window.scrollX, tScrollTop=tw.scrollTop;
       b.innerHTML="⏳ Capturing..."; b.disabled=true;
       tw.scrollTop=0;
+      var showRem = $("snapRemChk") ? $("snapRemChk").checked : true;
       document.documentElement.classList.add("exp");
+      if(!showRem) document.documentElement.classList.add("hide-rem");
       window.scrollTo(0,0);
 
       setTimeout(function(){
@@ -2088,6 +2166,7 @@
             ca.style.removeProperty("width");
             mt.style.removeProperty("width");
             document.documentElement.classList.remove("exp");
+            document.documentElement.classList.remove("hide-rem");
             tw.scrollTop=tScrollTop;
             window.scrollTo(sx,sy);
 
@@ -2097,7 +2176,8 @@
             b.innerHTML=o; b.disabled=false; showToast("📸 Tight Compact Snapshot downloaded!");
           }).catch(function(){
             ca.style.removeProperty("width"); mt.style.removeProperty("width");
-            document.documentElement.classList.remove("exp"); tw.scrollTop=tScrollTop; window.scrollTo(sx,sy);
+            document.documentElement.classList.remove("exp");
+            document.documentElement.classList.remove("hide-rem"); tw.scrollTop=tScrollTop; window.scrollTo(sx,sy);
             b.innerHTML=o; b.disabled=false;
           });
         },120);
@@ -2107,12 +2187,12 @@
     function resetFilters(){$("perfFilter").value="ALL";$("dmSearch").value="";singleDm=null;updateChip();renderDashboard();}
     function clearSavedData(){
       if(!confirm("Saved data (Master, SPOC tags & New Regs) clear cheyyala?"))return;
-      masterRows=[]; decNewRegsMap={}; extraAmcMap={}; spocNewRegs=[]; singleDm=null; isSyncedReady=false;
+      masterRows=[]; decNewRegsMap={}; extraAmcMap={}; dmRemarksMap={}; spocNewRegs=[]; singleDm=null; isSyncedReady=false;
       idbDel();
       try{
         localStorage.removeItem(SK_M); localStorage.removeItem(SK_R); localStorage.removeItem(SK_EA);
-        localStorage.removeItem(SK_SN); localStorage.removeItem(SK_I); localStorage.removeItem(SK_S);
-        localStorage.removeItem(SK_W); localStorage.removeItem(SK_WKS);
+        localStorage.removeItem(SK_DR); localStorage.removeItem(SK_SN); localStorage.removeItem(SK_I);
+        localStorage.removeItem(SK_S); localStorage.removeItem(SK_W); localStorage.removeItem(SK_WKS);
       }catch(e){}
       $("dailyUploadLbl").classList.remove("pulse");
       $("lastSyncInfo").innerText="Status: Awaiting Master Excel Upload"; $("matchBanner").style.display="none";
