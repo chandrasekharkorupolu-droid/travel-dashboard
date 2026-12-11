@@ -135,7 +135,27 @@
     .mhead{background:linear-gradient(135deg,var(--fd),var(--f));color:#f8f5ec;padding:12px 18px;border-bottom:3px solid var(--g);display:flex;justify-content:space-between;align-items:center;gap:10px}
     .mhead h3{font-family:'Cinzel',serif;font-size:15px;font-weight:800}
     .mcls{background:none;border:none;color:#f87171;font-size:20px;font-weight:900;cursor:pointer}
-    .mtool{padding:10px 16px;background:var(--alt);border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .mtool{padding:10px 16px;background:var(--alt);border-bottom:1.5px solid var(--b);display:flex;flex-direction:column;gap:8px}
+    .mtool-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .vtab-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .vtab{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--b);transition:all .14s;height:33px;white-space:nowrap}
+    .vtab:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+    .vtab.on{transform:none;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+    .vtab-cnt{font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.09)}
+    .vtab.on .vtab-cnt{background:rgba(255,255,255,.22);color:#fff}
+    .st-grp{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--b);border-radius:8px;padding:3px;height:34px}
+    .stbtn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;border:1px solid transparent;background:transparent;font-size:11.5px;font-weight:800;cursor:pointer;height:26px;transition:all .12s;color:var(--m)}
+    .stbtn:hover{background:var(--alt);color:var(--fd)}
+    .stbtn.st-all.on{background:var(--f);color:#fff;border-color:var(--fd)}
+    .stbtn.st-pend{color:#b91c1c}.stbtn.st-pend:hover{background:#fef2f2}
+    .stbtn.st-pend.on{background:#dc2626;color:#fff;border-color:#991b1b;box-shadow:0 1px 4px rgba(220,38,38,.3)}
+    .stbtn.st-done{color:#15803d}.stbtn.st-done:hover{background:#f0fdf4}
+    .stbtn.st-done.on{background:#15803d;color:#fff;border-color:#14532d;box-shadow:0 1px 4px rgba(21,128,61,.3)}
+    .stbtn-cnt{font-size:10px;font-weight:900;padding:1px 5px;border-radius:8px;background:rgba(0,0,0,.08)}
+    .stbtn.on .stbtn-cnt{background:rgba(255,255,255,.24);color:#fff}
+    .vclk{cursor:pointer;transition:box-shadow .12s,filter .12s}
+    .vclk:hover{box-shadow:inset 0 0 0 1.5px rgba(27,67,50,.45)!important;filter:brightness(.94)!important}
+    .srv-pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:800;border:1px solid transparent}
     .mbody{flex:1;overflow:auto;padding:12px 14px}
     .ttbl{font-size:11.5px;width:100%}.ttbl th{padding:8px 6px;font-size:10px}.ttbl td{padding:6px;font-size:11.5px}
     .vnm{text-align:left;white-space:normal;min-width:140px;max-width:210px;line-height:1.25}
@@ -347,15 +367,20 @@
     <div class="mbox">
       <div class="mhead"><h3 id="modalDmTitle">DM VLE Details</h3><button class="mcls" onclick="closeModal('vleModal')">✖</button></div>
       <div class="mtool">
-        <div class="grp">
-          <select id="modalServiceFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">All Services</option></select>
-          <select id="modalStatusFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">All Status</option><option value="PENDING">Pending Only</option><option value="DONE">Activated / Completed</option></select>
-          <select id="modalDoneByFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">Done By: All</option><option value="DM">Done By: DM</option><option value="SPOC">Done By: SPOC</option></select>
-          <input type="text" id="modalSearch" class="inp" placeholder="🔍 Search CSC ID / USER_ID / VLE..." oninput="renderVleModalTable()">
+        <div class="mtool-row">
+          <div class="vtab-grp" id="modalVertBtns"></div>
+          <div class="grp">
+            <button class="btn bf" onclick="closeModal('vleModal');openDmCardModal(activeModalDm)">🖼️ Daily Image Card</button>
+            <button class="btn bg" onclick="downloadDmExcel(activeModalDm)">📥 Download DM Excel</button>
+          </div>
         </div>
-        <div class="grp">
-          <button class="btn bf" onclick="closeModal('vleModal');openDmCardModal(activeModalDm)">🖼️ Daily Image Card</button>
-          <button class="btn bg" onclick="downloadDmExcel(activeModalDm)">📥 Download DM Excel</button>
+        <div class="mtool-row">
+          <div class="grp">
+            <div class="st-grp" id="modalStatusBtns"></div>
+            <select id="modalDoneByFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">Done By: All</option><option value="DM">Done By: DM</option><option value="SPOC">Done By: SPOC</option></select>
+            <input type="text" id="modalSearch" class="inp" style="min-width:230px;" placeholder="🔍 Search CSC ID / USER_ID / VLE..." oninput="renderVleModalTable()">
+          </div>
+          <span id="modalShownCount" style="font-size:11.5px;font-weight:800;color:var(--m);"></span>
         </div>
       </div>
       <div class="mbody"><div class="tscroll"><table class="ttbl"><thead><tr>
@@ -508,7 +533,7 @@
     var SK_M="cscApMR_M3", SK_R="cscApMR_R3", SK_T="cscApMR_T3", SK_I="cscApMR_I3", SK_S="cscApMR_S3", SK_SN="cscApMR_SN3", SK_EA="cscApMR_EA3", SK_W="cscApMR_W3", SK_WKS="cscApMR_WKS4";
     var masterRows=[], decNewRegsMap={}, extraAmcMap={}, spocNewRegs=[], verticalTargets={IRCTC:5,AMC:2,REDBUS:3,DEC_NEW_REG:2,CAP_BY_POOL:1}, verticals=["IRCTC","AMC"];
     var selectedWeeks=["W1"];
-    var curDms=[], activeModalDm="", activeCardDm="", singleDm=null, latestCanvas=null;
+    var curDms=[], activeModalDm="", activeModalService="ALL", activeModalStatus="ALL", activeCardDm="", singleDm=null, latestCanvas=null;
     var isSyncedReady = false;
 
     function $(id){return document.getElementById(id);}
@@ -808,10 +833,7 @@
       ph+='<option value="ACHIEVED">✅ All Targets Achieved</option>';
       pf.innerHTML=ph; pf.value=pv||"ALL"; if(!pf.value)pf.value="ALL";
 
-      var ms=$("modalServiceFilter");
-      var mh='<option value="ALL">All Services</option>';
-      for(var m=0;m<verticals.length;m++)mh+='<option value="'+esc(verticals[m])+'">'+esc(verticals[m])+' Only</option>';
-      ms.innerHTML=mh;
+      if(activeModalService!=="ALL" && verticals.indexOf(activeModalService)===-1) activeModalService="ALL";
     }
 
     function handleMasterUpload(e){
@@ -1135,9 +1157,12 @@
           var isNoPool=(tg===0 && st.achieved===0);
           var cls=isNoPool?"na0":(st.achieved===0?"z0":(st.achieved>=tg?"hit":"mid"));
           var achBg=isNoPool?(' style="background:'+rTint+';"'):'';
+          var svArg = jsArg(vn);
+          var clkAll = ' onclick="openVleModal(\''+sd+'\',\''+svArg+'\',\'ALL\')" title="Click to open '+esc(vn)+' VLEs for '+esc(d.dmName)+'"';
+          var clkPend = ' onclick="openVleModal(\''+sd+'\',\''+svArg+'\',\'PENDING\')" title="Click to open Pending '+esc(vn)+' VLEs for '+esc(d.dmName)+'"';
           var achCell=isAmc(vn)
-            ? '<td class="'+cls+'"'+achBg+'><div class="stp"><button class="sbtn" onclick="chgExtraAmc(\''+sd+'\',-1)" title="Remove Extra AMC">−</button><span class="sval">'+(isNoPool?'—':st.achieved)+'</span><button class="sbtn" onclick="chgExtraAmc(\''+sd+'\',1)" title="Add Extra AMC (Outside List)">+</button></div>'+(st.extra>0?'<span class="wkm">(+'+st.extra+' Extra)</span>':'')+'</td>'
-            : '<td class="'+cls+'"'+achBg+'>'+(isNoPool?'—':(st.achieved+(st.newlyToday>0?'<span class="ntag">+'+st.newlyToday+'</span>':'')))+'</td>';
+            ? '<td class="'+cls+' vclk"'+achBg+clkAll+'><div class="stp"><button class="sbtn" onclick="event.stopPropagation();chgExtraAmc(\''+sd+'\',-1)" title="Remove Extra AMC">−</button><span class="sval">'+(isNoPool?'—':st.achieved)+'</span><button class="sbtn" onclick="event.stopPropagation();chgExtraAmc(\''+sd+'\',1)" title="Add Extra AMC (Outside List)">+</button></div>'+(st.extra>0?'<span class="wkm">(+'+st.extra+' Extra)</span>':'')+'</td>'
+            : '<td class="'+cls+' vclk"'+achBg+clkAll+'>'+(isNoPool?'—':(st.achieved+(st.newlyToday>0?'<span class="ntag">+'+st.newlyToday+'</span>':'')))+'</td>';
 
           var vPct = isNoPool ? null : (tg>0 ? Math.round((st.achieved/tg)*100) : 100);
           var pctCls = isNoPool ? "na0" : (vPct>=100 ? "pct-hi" : (vPct>0 ? "pct-md" : "pct-lo"));
@@ -1146,11 +1171,11 @@
 
           var tgtDisp=tg+(capped?'<span class="cap-dot" title="Capped to Assigned Pool ('+st.pool+')">*</span>':'');
           var pendDisp=isNoPool?'—':pn;
-          vc+='<td style="background:'+rTint+';color:var(--m);">'+st.pool+'</td>' +
-              '<td style="background:'+rTint+';color:'+t.st+';">'+tgtDisp+'</td>' +
+          vc+='<td class="vclk" style="background:'+rTint+';color:var(--m);"'+clkAll+'>'+st.pool+'</td>' +
+              '<td class="vclk" style="background:'+rTint+';color:'+t.st+';"'+clkAll+'>'+tgtDisp+'</td>' +
               achCell +
-              '<td class="'+(isNoPool?'na0':(pn===0?'pd':'pp'))+'" style="background:'+rTint+';">'+pendDisp+'</td>' +
-              '<td class="'+pctCls+'" style="'+pctBg+sepSt+'">'+pctDisp+'</td>';
+              '<td class="'+(isNoPool?'na0':(pn===0?'pd':'pp'))+' vclk" style="background:'+rTint+';"'+clkPend+'>'+pendDisp+'</td>' +
+              '<td class="'+pctCls+' vclk" style="'+pctBg+sepSt+'"'+clkAll+'>'+pctDisp+'</td>';
         }
 
         if(allW ? d.newRegTotal>0 : d.newRegSelected>0) zero=false;
@@ -1454,22 +1479,80 @@
       exportStyledRows(rows,"SPOC_Direct_Work","SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".xlsx");
     }
 
-    function openVleModal(dm){activeModalDm=dm;$("modalDmTitle").innerText="📋 "+dm+" — Assigned VLEs";$("modalServiceFilter").value="ALL";$("modalStatusFilter").value="ALL";$("modalDoneByFilter").value="ALL";$("modalSearch").value="";renderVleModalTable();$("vleModal").style.display="flex";}
+    function openVleModal(dm, initService, initStatus){
+      activeModalDm = dm;
+      activeModalService = (initService && (initService==="ALL" || verticals.indexOf(initService)>-1)) ? initService : "ALL";
+      activeModalStatus = (initStatus==="PENDING" || initStatus==="DONE") ? initStatus : "ALL";
+      $("modalDmTitle").innerText = "📋 " + dm + " — Assigned VLEs";
+      $("modalDoneByFilter").value = "ALL";
+      $("modalSearch").value = "";
+      renderVleModalTable();
+      $("vleModal").style.display = "flex";
+    }
+    function setModalService(sv){
+      activeModalService = sv;
+      renderVleModalTable();
+    }
+    function setModalStatus(st){
+      activeModalStatus = st;
+      renderVleModalTable();
+    }
     function renderVleModalTable(){
-      var sf=$("modalServiceFilter").value, stf=$("modalStatusFilter").value, bf=$("modalDoneByFilter").value, q=$("modalSearch").value.trim().toLowerCase(), arr=[];
-      for(var i=0;i<masterRows.length;i++){
-        var r=masterRows[i]; if(r.dmName!==activeModalDm)continue;
-        if(sf!=="ALL"&&normSrv(r.service)!==sf)continue;
-        var dn=isDone(r); if(stf==="PENDING"&&dn)continue; if(stf==="DONE"&&!dn)continue;
-        if(bf!=="ALL"&&r.doneBy!==bf)continue;
-        if(q&&(r.cscId+" "+r.userId+" "+r.vleName+" "+r.district+" "+r.mobile).toLowerCase().indexOf(q)===-1)continue;
-        arr.push({r:r,i:i});
+      var sf = activeModalService, stf = activeModalStatus;
+      var bf = $("modalDoneByFilter").value, q = $("modalSearch").value.trim().toLowerCase();
+
+      // Calculate live counts for vertical buttons & status toggle buttons
+      var vCounts = {}, totDmRows = 0, stAll = 0, stPend = 0, stDone = 0, arr = [];
+      for(var vi=0; vi<verticals.length; vi++) vCounts[verticals[vi]] = 0;
+
+      for(var i=0; i<masterRows.length; i++){
+        var r = masterRows[i];
+        if(r.dmName !== activeModalDm) continue;
+        var sv = normSrv(r.service);
+        if(bf!=="ALL" && r.doneBy!==bf) continue;
+        if(q && (r.cscId+" "+r.userId+" "+r.vleName+" "+r.district+" "+r.mobile).toLowerCase().indexOf(q)===-1) continue;
+
+        totDmRows++;
+        vCounts[sv] = (vCounts[sv]||0) + 1;
+
+        if(sf!=="ALL" && sv!==sf) continue;
+        var dn = isDone(r);
+        stAll++;
+        if(dn) stDone++; else stPend++;
+
+        if(stf==="PENDING" && dn) continue;
+        if(stf==="DONE" && !dn) continue;
+        arr.push({r:r, i:i});
       }
+
+      // Render Colored Vertical Buttons with Live Counts
+      var allOn = (sf==="ALL");
+      var vbHtml = '<button type="button" class="vtab'+(allOn?' on':'')+'" style="background:'+(allOn?'var(--fd)':'var(--fs)')+';color:'+(allOn?'#fff':'var(--fd)')+';border-color:'+(allOn?'var(--fd)':'#9cc5ae')+';" onclick="setModalService(\'ALL\')">📋 All <span class="vtab-cnt">'+totDmRows+'</span></button>';
+      for(var j=0; j<verticals.length; j++){
+        var vn = verticals[j], t = getThm(j), isOn = (sf===vn), cnt = vCounts[vn]||0;
+        var bg = isOn ? t.h : t.sb, fg = isOn ? "#fff" : t.st, bd = isOn ? t.h : t.bd;
+        vbHtml += '<button type="button" class="vtab'+(isOn?' on':'')+'" style="background:'+bg+';color:'+fg+';border-color:'+bd+';" onclick="setModalService(\''+jsArg(vn)+'\')">'+getVertIcon(vn)+esc(vn)+' <span class="vtab-cnt">'+cnt+'</span></button>';
+      }
+      $("modalVertBtns").innerHTML = vbHtml;
+
+      // Render Status Toggle Buttons with Live Counts
+      $("modalStatusBtns").innerHTML =
+        '<button type="button" class="stbtn st-all'+(stf==="ALL"?' on':'')+'" onclick="setModalStatus(\'ALL\')">All <span class="stbtn-cnt">'+stAll+'</span></button>' +
+        '<button type="button" class="stbtn st-pend'+(stf==="PENDING"?' on':'')+'" onclick="setModalStatus(\'PENDING\')">🔴 Pending <span class="stbtn-cnt">'+stPend+'</span></button>' +
+        '<button type="button" class="stbtn st-done'+(stf==="DONE"?' on':'')+'" onclick="setModalStatus(\'DONE\')">✅ Done <span class="stbtn-cnt">'+stDone+'</span></button>';
+
+      $("modalShownCount").innerText = "Showing " + arr.length + " VLE" + (arr.length===1?"":"s") + (sf==="ALL" ? "" : " in " + sf);
+
       arr.sort(function(a,b){return sortVle(a.r,b.r);});
-      if(!arr.length){$("modalVleBody").innerHTML='<tr><td colspan="12" style="padding:22px;color:var(--m);font-weight:800;">No matching VLEs.</td></tr>';return;}
+      if(!arr.length){
+        $("modalVleBody").innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--m);font-weight:800;">No matching VLEs for this selection.</td></tr>';
+        return;
+      }
       $("modalVleBody").innerHTML=arr.map(function(x,k){
-        var r=x.r, g=x.i, su=String(r.status||"Pending").trim().toUpperCase(), sc=su==="ACTIVATED"?"sa":(su==="COMPLETED"?"sc":"sp");
-        return'<tr><td>'+(k+1)+'</td><td style="font-family:monospace;font-weight:800;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;font-weight:800;color:#7c4a12;">'+esc(r.userId)+(r.newlyMatched?'<span class="ntag">Today</span>':'')+'</td><td>'+esc(r.district)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+esc(r.lastYear)+'</td><td>'+esc(r.thisYear)+'</td><td>'+(r.weekTag?'<span class="wtag">'+esc(r.weekTag)+'</span>':'--')+'</td><td><select class="ssel '+sc+'" onchange="updSt('+g+',this.value)"><option value="Pending"'+(su!=="ACTIVATED"&&su!=="COMPLETED"?' selected':'')+'>Pending</option><option value="ACTIVATED"'+(su==="ACTIVATED"?' selected':'')+'>ACTIVATED</option><option value="COMPLETED"'+(su==="COMPLETED"?' selected':'')+'>COMPLETED</option></select></td><td><select class="ssel '+(r.doneBy==="SPOC"?'bs2':'')+'" onchange="updBy('+g+',this.value)"><option value="DM"'+(r.doneBy!=="SPOC"?' selected':'')+'>DM</option><option value="SPOC"'+(r.doneBy==="SPOC"?' selected':'')+'>SPOC</option></select></td></tr>';
+        var r=x.r, g=x.i, sv=normSrv(r.service), su=String(r.status||"Pending").trim().toUpperCase(), sc=su==="ACTIVATED"?"sa":(su==="COMPLETED"?"sc":"sp");
+        var vt = getThm(Math.max(0, verticals.indexOf(sv)));
+        var srvBadge = '<span class="srv-pill" style="background:'+vt.sb+';color:'+vt.st+';border-color:'+vt.bd+';">'+esc(sv)+'</span>';
+        return'<tr><td>'+(k+1)+'</td><td style="font-family:monospace;font-weight:800;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;font-weight:800;color:#7c4a12;">'+esc(r.userId)+(r.newlyMatched?'<span class="ntag">Today</span>':'')+'</td><td>'+esc(r.district)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td>'+srvBadge+'</td><td>'+esc(r.lastYear)+'</td><td>'+esc(r.thisYear)+'</td><td>'+(r.weekTag?'<span class="wtag">'+esc(r.weekTag)+'</span>':'--')+'</td><td><select class="ssel '+sc+'" onchange="updSt('+g+',this.value)"><option value="Pending"'+(su!=="ACTIVATED"&&su!=="COMPLETED"?' selected':'')+'>Pending</option><option value="ACTIVATED"'+(su==="ACTIVATED"?' selected':'')+'>ACTIVATED</option><option value="COMPLETED"'+(su==="COMPLETED"?' selected':'')+'>COMPLETED</option></select></td><td><select class="ssel '+(r.doneBy==="SPOC"?'bs2':'')+'" onchange="updBy('+g+',this.value)"><option value="DM"'+(r.doneBy!=="SPOC"?' selected':'')+'>DM</option><option value="SPOC"'+(r.doneBy==="SPOC"?' selected':'')+'>SPOC</option></select></td></tr>';
       }).join("");
     }
     function updSt(i,v){var r=masterRows[i];if(!r)return;r.status=v;r.newlyMatched=false;r.weekTag=(v==="ACTIVATED"||v==="COMPLETED")?(r.weekTag||getTagWk()):"";saveStore();renderDashboard();renderVleModalTable();showToast("✅ Updated: "+r.vleName);}
