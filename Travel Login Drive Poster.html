@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSC AP – Daily Morning Review Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root{--bg:#f4f1e6;--card:#faf8f2;--alt:#f0ece0;--f:#1b4332;--fd:#122d22;--fs:#e9f2ed;--g:#c5a059;--gs:#f7efe0;--c:#141a17;--m:#525d56;--b:#d5cfbe}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}
+    body{background:var(--bg);color:var(--c);padding:14px 16px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+    .bar{background:var(--card);border:1.5px solid var(--f);border-radius:10px;padding:12px 16px;box-shadow:0 3px 10px rgba(27,67,50,.08);display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .brand{font-family:'Cinzel',serif;font-size:16.5px;font-weight:800;color:var(--fd);letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+    .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .up{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px dashed var(--f);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:800;color:var(--fd);cursor:pointer;height:34px}
+    .up:hover{background:var(--fs)}
+    .up.csv{border-color:#b45309;color:#7c4a12;background:var(--gs)}
+    .up.csv:hover{background:#f3e4c3}
+    .up.pulse{box-shadow:0 0 0 3px rgba(197,160,89,.45);border-style:solid;background:#fef3c7}
+    .up input{display:none}
+    .sel,.inp{border:1px solid var(--b);border-radius:6px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--c);background:#fff;outline:none;height:34px}
+    .sel:focus,.inp:focus{border-color:var(--f);box-shadow:0 0 0 2px rgba(27,67,50,.14)}
+    .wk-sel{border:1.5px solid var(--g);background:var(--gs);color:#7c4a12;font-weight:800;min-width:220px}
+
+    /* MULTI-WEEK INTERACTIVE TOGGLE PILLS */
+    .wk-pills{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--b);border-radius:7px;padding:3px 6px;height:34px}
+    .wk-pills-lbl{font-size:10.5px;font-weight:800;color:var(--m);margin-right:2px;text-transform:uppercase}
+    .wpill{border:1px solid var(--b);background:var(--alt);color:var(--m);font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;cursor:pointer;transition:all .12s;height:24px;line-height:1}
+    .wpill:hover{border-color:var(--f);color:var(--fd)}
+    .wpill.on{background:var(--f);color:#fff;border-color:var(--fd);box-shadow:0 1px 3px rgba(27,67,50,.28)}
+
+    .btn{font-size:12px;font-weight:800;padding:6px 11px;border-radius:6px;border:1.5px solid var(--f);cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:34px;white-space:nowrap}
+    .bw{background:#fff;color:var(--f)}.bw:hover{background:var(--f);color:#fff}
+    .bf{background:var(--f);color:#f8f5ec;border-color:var(--fd)}.bf:hover{background:var(--fd);color:#e6c885}
+    .bg{background:var(--g);color:var(--c);border-color:#a6823c}.bg:hover{background:#b08a42;color:#fff}
+    .bs{background:#164e63;color:#fff;border-color:#0e3746}.bs:hover{background:#0e3746;color:#e6c885}
+    .bd{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}.bd:hover{background:#b91c1c;color:#fff}
+    .banner{display:none;padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:700;background:var(--fs);color:var(--fd);border:1px solid #9cc5ae}
+    .chip{display:none;align-items:center;gap:8px;background:var(--f);color:#f8f5ec;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800;border:1px solid var(--g)}
+    .chip button{background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:900;cursor:pointer}
+    .wrap{background:var(--card);border:1.5px solid var(--f);border-radius:12px;padding:18px 22px 20px;box-shadow:0 4px 18px rgba(27,67,50,.08);display:flex;flex-direction:column;gap:12px;width:100%}
+    .hdr{background:linear-gradient(135deg,var(--fd),var(--f));color:#f8f5ec;padding:14px 20px;border-radius:10px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .hdr h1{font-family:'Cinzel',serif;font-size:20px;font-weight:800;letter-spacing:.7px;margin-bottom:3px;color:#fff}
+    .hdr p{font-size:12.5px;font-weight:600;color:#e6c885}
+    .hdr-r{text-align:right}
+    .hbadge{display:inline-block;background:rgba(197,160,89,.22);border:1px solid var(--g);color:#f8f5ec;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800}
+    .hdate{font-size:11.5px;color:#d5cfbe;margin-top:4px;font-weight:700}
+    .mandate{background:var(--gs);border:1px solid #dfc48e;border-left:5px solid var(--g);border-radius:8px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;color:#7c4a12}
+    .mandate strong{color:var(--fd)}
+    .cap-badge{display:inline-block;background:#dcfce7;color:#14532d;border:1px solid #86efac;padding:1px 7px;border-radius:12px;font-size:10.5px;font-weight:800;margin-left:6px}
+    .spoc-bar{background:linear-gradient(90deg,var(--fd) 0%,var(--f) 65%,#164e63 100%);color:#faf8f2;border:1.5px solid var(--g);border-radius:9px;padding:9px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .spoc-t{font-family:'Cinzel',serif;font-size:12.5px;font-weight:800;color:#e6c885;letter-spacing:.4px}
+    .spoc-p{background:rgba(255,255,255,.12);border:1px solid rgba(197,160,89,.55);color:#fff;padding:3px 10px;border-radius:16px;font-size:11.5px;font-weight:800}
+    .spoc-p.regp{background:rgba(125,211,252,.2);border-color:#7dd3fc;color:#e0f2fe}
+    .spoc-p.tot{background:var(--g);color:var(--c);border-color:#e6c885}
+    .spoc-btn{background:rgba(255,255,255,.14);color:#e6c885;border:1px solid var(--g);padding:4px 11px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer}
+    .spoc-btn:hover{background:var(--g);color:var(--c)}
+    .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
+    .kcard{background:#fff;border:1px solid var(--b);border-left:5px solid var(--f);border-radius:9px;padding:11px 14px;box-shadow:0 2px 6px rgba(27,67,50,.05);display:flex;flex-direction:column;gap:3px}
+    .kcard.kz{border-left-color:#dc2626;background:#fef2f2}
+    .kval-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .kpct-pill{font-size:12px;font-weight:900;padding:2px 8px;border-radius:12px;border:1px solid transparent}
+    .klbl{font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--m);letter-spacing:.4px}
+    .kval{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+    .ksub{font-size:11px;font-weight:700;color:var(--m)}
+    .step-wait{background:#fff;border:2px dashed var(--g);border-radius:10px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+    .step-wait h3{font-family:'Cinzel',serif;font-size:16.5px;color:var(--fd)}
+    .step-wait p{font-size:13px;font-weight:700;color:var(--m);max-width:640px;line-height:1.5}
+
+    /* FROZEN HEADER & GRAND TOTAL SCROLL CONTAINER */
+    .tscroll{width:100%;overflow:auto;border:1.5px solid var(--f);border-radius:8px;position:relative}
+    #mainTableWrap{max-height:56vh;min-height:260px}
+    :fullscreen #mainTableWrap{max-height:66vh}
+    .mbody .tscroll{max-height:56vh}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;text-align:center}
+    table thead{position:sticky;top:0;z-index:20;background:var(--fd);box-shadow:0 2px 5px rgba(18,45,34,.18)}
+    #mainReportTable tfoot{position:sticky;bottom:0;z-index:15;box-shadow:0 -2px 5px rgba(18,45,34,.18)}
+    thead th{padding:8px 6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:#f8f5ec;border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.18)}
+    .thd{background:var(--fd);border-bottom:2px solid var(--g)}
+    .thdm{background:var(--fd);text-align:left;padding-left:12px;border-right:3px solid var(--g);border-bottom:2px solid var(--g)}
+    .subth{font-size:9.5px;font-weight:800;padding:5px 4px;border-bottom:2px solid var(--g)}
+    tbody td{padding:7px 5px;font-weight:700;background:#fff;border-bottom:1px solid #d9d5c8;border-right:1px solid rgba(0,0,0,.07);font-variant-numeric:tabular-nums;vertical-align:middle}
+    tbody tr:nth-child(even) td{background:#f5f2e8}
+    tbody tr:hover td{filter:brightness(.97)}
+    .tddm{text-align:left;padding-left:12px;padding-right:10px;font-weight:800;color:var(--fd);border-right:3px solid #94a3b8!important;cursor:pointer;user-select:none}
+    .tddm:hover{color:#7c4a12;text-decoration:underline}
+
+    /* CLEAR ACHIEVEMENT & PERCENTAGE COLORS */
+    .z0{background:#fee2e2!important;color:#b91c1c!important;font-weight:900!important}
+    .na0{color:#94a3b8!important;font-weight:700!important}
+    .hit{background:#bbf7d0!important;color:#14532d!important;font-weight:900!important;box-shadow:inset 0 0 0 1px #4ade80}
+    .mid{background:#dbeafe!important;color:#1e40af!important;font-weight:900!important;box-shadow:inset 0 0 0 1px #93c5fd}
+    .mid .wkm{color:#1e3a8a}
+    .hit .wkm{color:#166534}
+    .pp{color:#9f1239;font-weight:800}.pd{color:#15803d;font-weight:900}
+    .pct-hi{color:#14532d!important;font-weight:900!important;background:#dcfce7!important}
+    .pct-md{color:#1d4ed8!important;font-weight:900!important}
+    .pct-lo{color:#b91c1c!important;font-weight:800!important}
+    .cap-dot{font-size:9px;color:#0369a1;font-weight:900;vertical-align:super;margin-left:1px}
+    .stp{display:inline-flex;align-items:center;gap:3px}
+    .sbtn{width:20px;height:20px;border-radius:4px;border:1px solid var(--b);background:#fff;color:var(--fd);font-weight:900;font-size:12px;cursor:pointer}
+    .sbtn:hover{background:var(--f);color:#fff}
+    .sval{min-width:18px;display:inline-block;font-weight:900;font-size:12.5px}
+    .wkm{display:block;font-size:9px;font-weight:700;color:var(--m)}
+
+    /* HIGH-CONTRAST STATUS BADGES */
+    .st-zero-cell{background:#fecaca!important}
+    .st-wip-cell{background:#eff6ff!important}
+    .st-met-cell{background:#dcfce7!important}
+    .bok{background:#15803d;color:#ffffff;border:1.5px solid #14532d;padding:3.5px 8px;border-radius:6px;font-size:10px;font-weight:900;display:inline-block;min-width:62px;letter-spacing:.3px}
+    .breg{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:800}
+    .bpt{background:#dbeafe;color:#1d4ed8;border:1.5px solid #3b82f6;padding:3.5px 8px;border-radius:6px;font-size:10px;font-weight:900;display:inline-block;min-width:62px;letter-spacing:.3px}
+    .bzr{background:#dc2626;color:#ffffff;border:1.5px solid #991b1b;padding:3.5px 8px;border-radius:6px;font-size:10px;font-weight:900;display:inline-block;min-width:62px;letter-spacing:.3px;box-shadow:0 1px 3px rgba(220,38,38,.28)}
+
+    .mbtn{padding:4px 6px;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;border:1px solid var(--f);background:#fff;color:var(--f);margin:0 1.5px}
+    .mbtn:hover{background:var(--f);color:#fff}
+    .mbtn.dl{border-color:#a6823c;background:var(--gs);color:#7c4a12}.mbtn.dl:hover{background:var(--g);color:var(--c)}
+    .mbtn.cb{border-color:#164e63;background:#e3f0f3;color:#164e63}.mbtn.cb:hover{background:#164e63;color:#fff}
+    .mbtn.del{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}.mbtn.del:hover{background:#b91c1c;color:#fff}
+    tfoot tr.trow td{background:var(--fd)!important;color:#fff!important;font-weight:900!important;font-size:12px!important;padding:10px 5px;border-top:2px solid var(--g)!important;border-right:1px solid rgba(255,255,255,.14)!important}
+    tfoot tr.trow td.tlbl{text-align:right;padding-right:12px;color:#e6c885!important;border-right:3px solid var(--g)!important}
+    .foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--m);border-top:1px dashed var(--b);padding-top:9px;flex-wrap:wrap;gap:6px}
+    .lgnd{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .lg-pill{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:800}
+    .lg-hit{background:#15803d;color:#fff}
+    .lg-mid{background:#dbeafe;color:#1d4ed8;border:1px solid #3b82f6}
+    .lg-z0{background:#dc2626;color:#fff}
+    .lg-na{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+    .ov{display:none;position:fixed;inset:0;background:rgba(18,45,34,.76);z-index:2000;align-items:center;justify-content:center;padding:14px}
+    .mbox{background:var(--card);border:2px solid var(--f);border-radius:12px;width:1300px;max-width:97vw;max-height:93vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.38)}
+    .mhead{background:linear-gradient(135deg,var(--fd),var(--f));color:#f8f5ec;padding:12px 18px;border-bottom:3px solid var(--g);display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .mhead h3{font-family:'Cinzel',serif;font-size:15px;font-weight:800}
+    .mcls{background:none;border:none;color:#f87171;font-size:20px;font-weight:900;cursor:pointer}
+    .mtool{padding:10px 16px;background:var(--alt);border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .mbody{flex:1;overflow:auto;padding:12px 14px}
+    .ttbl{font-size:11.5px;width:100%}.ttbl th{padding:8px 6px;font-size:10px}.ttbl td{padding:6px;font-size:11.5px}
+    .vnm{text-align:left;white-space:normal;min-width:140px;max-width:210px;line-height:1.25}
+    .ssel{padding:3px 6px;border-radius:5px;font-size:11px;font-weight:800;border:1.5px solid var(--b);cursor:pointer}
+    .ssel.sa{background:#dcfce7;color:#15803d;border-color:#86efac}
+    .ssel.sc{background:var(--gs);color:#7c4a12;border-color:var(--g)}
+    .ssel.sp{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+    .ssel.bs2{background:#164e63;color:#fff;border-color:#0e3746}
+    .wtag{display:inline-block;background:var(--fs);color:var(--fd);border:1px solid #9cc5ae;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:4px}
+    .ntag{display:inline-block;background:#15803d;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;margin-left:3px}
+    .trow-cfg{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border:1px solid var(--b);border-radius:7px;margin-bottom:8px;gap:10px}
+    .trow-cfg label{font-size:13px;font-weight:800;color:var(--fd)}
+    .trow-cfg input[type="number"]{width:85px;text-align:center;font-size:14px;font-weight:900;padding:5px;border:1.5px solid var(--f);border-radius:6px}
+
+    /* EXECUTIVE DM DAILY TARGET CARD */
+    .cbox{width:650px;max-width:97vw;max-height:94vh}
+    .cstage{flex:1;overflow:auto;padding:16px;background:#e4dfd0;display:flex;justify-content:center;align-items:flex-start}
+    .pwrap{position:relative;width:560px;min-width:560px}
+    #dmPosterCapture{width:560px;background:var(--card);border:3px solid var(--f);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(18,45,34,.24)}
+    #dmPosterImgOverlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:15;cursor:context-menu;display:none}
+    .phead{background:linear-gradient(135deg,var(--fd) 0%,var(--f) 100%);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .phead h2{font-family:'Cinzel',serif;font-size:17.5px;font-weight:800;letter-spacing:.7px;margin-bottom:2px}
+    .phead p{font-size:11px;font-weight:700;color:#e6c885;letter-spacing:.3px}
+    .pdt-box{text-align:right}
+    .pdt-lbl{font-size:9.5px;font-weight:800;color:#c5a059;text-transform:uppercase;letter-spacing:.5px}
+    .pdt{font-size:12px;color:#fff;font-weight:800;margin-top:2px}
+    .p-ribbon{background:linear-gradient(90deg,#b08a42 0%,#d4af64 50%,#b08a42 100%);color:#122d22;padding:7px 16px;text-align:center;font-size:12.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;border-top:1px solid #f0dca8;border-bottom:2px solid var(--fd)}
+    .pbody{padding:15px 18px 16px;display:flex;flex-direction:column;gap:12px}
+    .pdm{background:#fff;border:1.5px solid var(--b);border-left:5px solid var(--f);border-radius:9px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .pgr{font-size:10.5px;font-weight:800;color:#7c4a12;text-transform:uppercase;letter-spacing:.5px}
+    .pnm{font-family:'Cinzel',serif;font-size:19px;font-weight:800;color:var(--fd);margin-top:2px}
+    .p-hero{background:linear-gradient(135deg,var(--fd) 0%,#183d2e 100%);border:1.5px solid var(--g);border-radius:10px;padding:11px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+    .ph-item{border-right:1px solid rgba(197,160,89,.28);padding:0 4px}
+    .ph-item:last-child{border-right:none}
+    .ph-lbl{display:block;font-size:9.5px;font-weight:800;color:#e6c885;text-transform:uppercase;letter-spacing:.4px}
+    .ph-val{display:block;font-size:23px;font-weight:900;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.1}
+    .ph-val.ok{color:#4ade80}.ph-val.bad{color:#f87171}.ph-val.gld{color:#fbbf24}
+    .p-list{display:flex;flex-direction:column;gap:9px}
+    .pv-card{background:#fff;border:1.5px solid var(--b);border-left:6px solid var(--f);border-radius:9px;padding:10px 13px;display:flex;flex-direction:column;gap:7px}
+    .pv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .pv-name{font-size:13px;font-weight:900;color:var(--fd);letter-spacing:.3px;text-transform:uppercase}
+    .pv-pool{font-size:10.5px;font-weight:800;color:var(--m);background:var(--alt);border:1px solid var(--b);padding:2px 8px;border-radius:12px}
+    .pv-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .pv-pill{background:var(--card);border:1px solid var(--b);border-radius:6px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center}
+    .pv-pill span{font-size:10px;font-weight:800;color:var(--m);text-transform:uppercase}
+    .pv-pill strong{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--fd)}
+    .pv-pill.ach-ok{background:#bbf7d0;border-color:#4ade80}.pv-pill.ach-ok strong{color:#14532d}
+    .pv-pill.ach-mid{background:#dbeafe;border-color:#93c5fd}.pv-pill.ach-mid strong{color:#1e40af}
+    .pv-pill.ach-z{background:#fee2e2;border-color:#fca5a5}.pv-pill.ach-z strong{color:#b91c1c}
+    .pv-pill.ach-na{background:#f1f5f9;border-color:#cbd5e1}.pv-pill.ach-na strong{color:#64748b}
+    .pv-pill.pend-p{background:#fef2f2;border-color:#fecaca}.pv-pill.pend-p strong{color:#b91c1c}
+    .pv-pill.pend-d{background:#dcfce7;border-color:#86efac}.pv-pill.pend-d strong{color:#15803d}
+    .pv-bar-row{display:flex;align-items:center;gap:8px}
+    .pbar{flex:1;height:7px;background:#e6e1d3;border-radius:5px;overflow:hidden}
+    .pbar div{height:100%;border-radius:5px}
+    .pv-pct{font-size:11px;font-weight:900;color:var(--fd);min-width:34px;text-align:right}
+    .pnote{background:var(--gs);border:1px solid #dfc48e;border-left:4px solid var(--g);border-radius:8px;padding:9px 12px;font-size:11.5px;font-weight:700;color:var(--c);line-height:1.45}
+    .pnote strong{color:#7c4a12}
+    .pfoot{background:var(--fd);color:#d5cfbe;padding:10px 18px;border-top:2px solid var(--g);display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700}
+    .psign{color:#e6c885;font-weight:800;letter-spacing:.3px}
+    .note-editor{background:var(--card);border-top:1px solid var(--b);padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .note-editor label{font-size:11px;font-weight:800;color:var(--fd);white-space:nowrap}
+    .mfoot{background:var(--alt);padding:10px 16px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+
+    /* SPOC MODAL */
+    .spoc-q{background:var(--gs);border-bottom:1.5px solid #dfc48e;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+    .spoc-reg-box{background:#e3f0f3;border-bottom:1.5px solid #9cc3d0;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .spoc-reg-box .inp,.spoc-reg-box .sel{height:31px;font-size:11.5px;padding:4px 8px}
+    .spoc-res{display:none;max-height:165px;overflow-y:auto;background:#fff;border:1.5px solid var(--f);border-radius:7px}
+    #spocCaptureArea{background:var(--card);padding:14px;border-radius:10px;border:1.5px solid var(--f);display:flex;flex-direction:column;gap:12px}
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--fd);color:#f8f5ec;border:1.5px solid var(--g);padding:10px 22px;border-radius:25px;font-size:13px;font-weight:700;z-index:3000;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+    /* ULTRA-COMPACT TIGHT SNAPSHOT MODE */
+    html.exp,html.exp body{height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:var(--card)!important}
+    html.exp .no-exp,html.exp .sbtn{display:none!important}
+    html.exp .wrap{width:fit-content!important;min-width:860px!important;max-width:none!important;padding:14px 16px!important;gap:9px!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+    html.exp .hdr{padding:11px 15px!important}
+    html.exp .hdr h1{font-size:17px!important}
+    html.exp .hdr p{font-size:11px!important}
+    html.exp .mandate{padding:6px 12px!important;font-size:10.5px!important}
+    html.exp .spoc-bar{padding:7px 12px!important}
+    html.exp .spoc-t{font-size:11px!important}
+    html.exp .spoc-p{font-size:10.5px!important;padding:2px 8px!important}
+    html.exp .kgrid{gap:8px!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}
+    html.exp .kcard{padding:8px 10px!important}
+    html.exp .klbl{font-size:9px!important}
+    html.exp .kval{font-size:18px!important}
+    html.exp .ksub{font-size:9.5px!important}
+    html.exp .tscroll,html.exp #mainTableWrap{max-height:none!important;min-height:0!important;overflow:visible!important;width:auto!important}
+    html.exp table thead,html.exp #mainReportTable tfoot{position:static!important;box-shadow:none!important}
+    html.exp #mainReportTable{width:auto!important;min-width:828px!important;font-size:10.5px!important}
+    html.exp #mainReportTable thead th{padding:5px 4px!important;font-size:8.5px!important;letter-spacing:.15px!important}
+    html.exp #mainReportTable .subth{padding:4px 4px!important;font-size:8px!important}
+    html.exp #mainReportTable tbody td{padding:4.5px 4.5px!important;font-size:10.5px!important}
+    html.exp #mainReportTable .thdm,html.exp #mainReportTable .tddm{min-width:155px!important;padding-left:8px!important;padding-right:10px!important}
+    html.exp #mainReportTable tfoot tr.trow td{padding:6.5px 4.5px!important;font-size:10.5px!important}
+    html.exp .bok,html.exp .bpt,html.exp .bzr{padding:2.5px 6px!important;font-size:9px!important;min-width:52px!important}
+    html.exp .foot{font-size:10px!important;padding-top:7px!important}
+    @media(max-width:768px){.hdr-r{text-align:left}#fsBtn{display:none}}
+  </style>
+</head>
+<body>
+
+  <div class="bar no-exp">
+    <div class="row">
+      <div class="brand">🌅 CSC AP – DAILY REVIEW TRACKER</div>
+      <div class="grp">
+        <label class="up" id="masterUploadLbl">📁 1. Upload Master Excel<input type="file" id="masterFileInput" accept=".xlsx,.xls,.csv" onchange="handleMasterUpload(event)"></label>
+        <label class="up csv" id="dailyUploadLbl">⚡ 2. Upload Daily Txns CSV (Col I)<input type="file" id="dailyFileInput" accept=".csv,.xlsx,.xls" onchange="handleDailyUpload(event)"></label>
+        <button class="btn bs" onclick="openSpocModal()">👤 My SPOC Report</button>
+        <button class="btn bw" onclick="openTargetsModal()">⚙️ Set Targets</button>
+        <button class="btn bf" onclick="downloadUpdatedMasterExcel()">📥 Save Updated Excel</button>
+        <button class="btn bg" id="dlImgBtn" onclick="downloadSnapshot()">📸 Morning Snapshot</button>
+        <button class="btn bw" id="fsBtn" onclick="toggleFullScreen()">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grp">
+        <select id="weekSelect" class="sel wk-sel" onchange="handlePresetSelect()">
+          <option value="W1">📅 Week 1 (Dec 1 – Dec 6)</option>
+          <option value="W2">📅 Week 2 (Dec 7 – Dec 13)</option>
+          <option value="W3">📅 Week 3 (Dec 14 – Dec 20)</option>
+          <option value="W4">📅 Week 4 (Dec 21 – Dec 27)</option>
+          <option value="W5">📅 Week 5 (Dec 28 – Dec 31)</option>
+          <option value="W1_W2">📅 2 Weeks: W1 + W2 (Dec 1 – 13)</option>
+          <option value="W2_W3">📅 2 Weeks: W2 + W3 (Dec 7 – 20)</option>
+          <option value="W1_W3">📅 3 Weeks: W1 – W3 (Dec 1 – 20)</option>
+          <option value="W2_W4">📅 3 Weeks: W2 – W4 (Dec 7 – 27)</option>
+          <option value="OVERALL">📊 Overall December (All Weeks)</option>
+          <option value="CUSTOM">🎛️ Custom Weeks (Pick W1–W5)</option>
+        </select>
+
+        <!-- CLICKABLE MULTI-WEEK TOGGLE PILLS -->
+        <div class="wk-pills" title="Click any 2 or 3 weeks to combine">
+          <span class="wk-pills-lbl">Weeks:</span>
+          <button type="button" class="wpill on" data-wk="W1" onclick="toggleWeekPill('W1')">W1</button>
+          <button type="button" class="wpill" data-wk="W2" onclick="toggleWeekPill('W2')">W2</button>
+          <button type="button" class="wpill" data-wk="W3" onclick="toggleWeekPill('W3')">W3</button>
+          <button type="button" class="wpill" data-wk="W4" onclick="toggleWeekPill('W4')">W4</button>
+          <button type="button" class="wpill" data-wk="W5" onclick="toggleWeekPill('W5')">W5</button>
+        </div>
+
+        <select id="perfFilter" class="sel" onchange="renderDashboard()">
+          <option value="ALL">All Employees (DMs)</option>
+        </select>
+        <input type="text" id="dmSearch" class="inp" placeholder="🔍 Search DM Name..." oninput="renderDashboard()">
+        <div class="chip" id="dmFilterChip"><span id="dmFilterChipText">Filtered DM</span><button onclick="clearDmFilter()">✕</button></div>
+      </div>
+      <div class="grp">
+        <button class="btn bw" onclick="resetFilters()">↺ Reset</button>
+        <button class="btn bd" onclick="clearSavedData()">🗑️ Clear Data</button>
+      </div>
+    </div>
+    <div class="banner" id="matchBanner"></div>
+  </div>
+
+  <div class="wrap" id="captureArea">
+    <div class="hdr">
+      <div><h1 id="mainReportHeading">CSC AP – DAILY MORNING REVIEW REPORT</h1><p id="greetingSub">Good Morning! Employee-Wise HO Travel Target vs. Achievement Review</p></div>
+      <div class="hdr-r"><div class="hbadge" id="weekBadge">📅 Week 1 (Dec 1 – Dec 6)</div><div class="hdate" id="reportDateText">Generated on: --</div></div>
+    </div>
+
+    <div class="mandate">
+      <span id="mandateText">🎯 <strong>HO & Ravi Sir Targets:</strong> Loading...</span>
+      <span id="lastSyncInfo">Status: Checking saved report...</span>
+    </div>
+
+    <div class="spoc-bar">
+      <div class="grp">
+        <span class="spoc-t">⭐ STATE SPOC DIRECT CONTRIBUTION (SEPARATE FROM DM COUNTS):</span>
+        <div class="grp" id="spocPillsContainer"><span class="spoc-p tot">Total Direct: 0</span></div>
+      </div>
+      <button class="spoc-btn no-exp" onclick="openSpocModal()">📋 Manage / Log SPOC Work</button>
+    </div>
+
+    <div class="kgrid" id="dynamicKpiGrid"></div>
+
+    <div class="step-wait no-exp" id="stepWaitBox" style="display:none;">
+      <h3>⏳ Step 1 Complete — Now Upload Step 2 (Daily Txns CSV)</h3>
+      <p id="stepWaitDesc">Master Excel loaded successfully. Please upload today's Daily Txns CSV file so both files are cross-checked (Column I USER_ID match) before generating the Morning Review Report.</p>
+      <div class="grp">
+        <label class="btn bg" style="cursor:pointer;">⚡ Upload Step 2: Daily Txns CSV Now<input type="file" style="display:none;" accept=".csv,.xlsx,.xls" onchange="handleDailyUpload(event)"></label>
+        <button class="btn bw" onclick="skipDailySyncAndView()">👁️ Skip Step 2 & View Master Directly</button>
+      </div>
+    </div>
+
+    <div class="tscroll" id="mainTableWrap">
+      <table id="mainReportTable">
+        <thead id="summaryHead"></thead>
+        <tbody id="summaryBody"><tr><td colspan="16" style="padding:36px;color:var(--m);font-weight:800;">⏳ Checking browser storage for your saved report...</td></tr></tbody>
+        <tfoot id="summaryFoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="foot">
+      <span class="lgnd">
+        <span>💡 DM work only (SPOC separate)</span>
+        <span class="lg-pill lg-hit">MET (100%+)</span>
+        <span class="lg-pill lg-mid">WIP (>0%)</span>
+        <span class="lg-pill lg-z0">ZERO (0%)</span>
+        <span class="lg-pill lg-na">— No Pool</span>
+      </span>
+      <span>CSC Andhra Pradesh Travel Team | Chandra Sekhara Babu</span>
+    </div>
+  </div>
+
+  <!-- VLE Modal -->
+  <div class="ov" id="vleModal">
+    <div class="mbox">
+      <div class="mhead"><h3 id="modalDmTitle">DM VLE Details</h3><button class="mcls" onclick="closeModal('vleModal')">✖</button></div>
+      <div class="mtool">
+        <div class="grp">
+          <select id="modalServiceFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">All Services</option></select>
+          <select id="modalStatusFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">All Status</option><option value="PENDING">Pending Only</option><option value="DONE">Activated / Completed</option></select>
+          <select id="modalDoneByFilter" class="sel" onchange="renderVleModalTable()"><option value="ALL">Done By: All</option><option value="DM">Done By: DM</option><option value="SPOC">Done By: SPOC</option></select>
+          <input type="text" id="modalSearch" class="inp" placeholder="🔍 Search CSC ID / USER_ID / VLE..." oninput="renderVleModalTable()">
+        </div>
+        <div class="grp">
+          <button class="btn bf" onclick="closeModal('vleModal');openDmCardModal(activeModalDm)">🖼️ Daily Image Card</button>
+          <button class="btn bg" onclick="downloadDmExcel(activeModalDm)">📥 Download DM Excel</button>
+        </div>
+      </div>
+      <div class="mbody"><div class="tscroll"><table class="ttbl"><thead><tr>
+        <th class="thd">#</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">DISTRICT</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">THIS YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd">DONE BY</th>
+      </tr></thead><tbody id="modalVleBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <!-- Executive DM Target Card Modal -->
+  <div class="ov" id="dmCardModal">
+    <div class="mbox cbox">
+      <div class="mhead"><h3 id="cardModalTitle">🖼️ Daily DM Target Card</h3><button class="mcls" onclick="closeModal('dmCardModal')">✖</button></div>
+
+      <div class="cstage">
+        <div class="pwrap">
+          <div id="dmPosterCapture">
+            <div class="phead">
+              <div>
+                <h2>CSC AP – DAILY TRAVEL TARGET</h2>
+                <p>Performance & Target Status Card</p>
+              </div>
+              <div class="pdt-box">
+                <div class="pdt-lbl">Report Date</div>
+                <div class="pdt" id="pDateTxt">--</div>
+              </div>
+            </div>
+
+            <div class="p-ribbon" id="pWeekRibbon">📅 REPORT PERIOD: WEEK 1 (DEC 1 – DEC 6)</div>
+
+            <div class="pbody">
+              <div class="pdm">
+                <div>
+                  <div class="pgr" id="pGreeting">GOOD MORNING — DEAR DM</div>
+                  <div class="pnm" id="pDmName">DM Name</div>
+                </div>
+                <div id="pStatusPill"></div>
+              </div>
+
+              <div class="p-hero" id="pHeroStrip">
+                <div class="ph-item"><span class="ph-lbl">Overall Target</span><span class="ph-val gld" id="phTgt">0</span></div>
+                <div class="ph-item"><span class="ph-lbl">Total Achieved</span><span class="ph-val ok" id="phAch">0</span></div>
+                <div class="ph-item"><span class="ph-lbl">Total Pending</span><span class="ph-val bad" id="phPend">0</span></div>
+                <div class="ph-item"><span class="ph-lbl">Achievement %</span><span class="ph-val" id="phPct">0%</span></div>
+              </div>
+
+              <div class="p-list" id="pVerticalList"></div>
+              <div class="pnote" id="pNoteBox"></div>
+            </div>
+
+            <div class="pfoot">
+              <span>CSC Andhra Pradesh Travel Team</span>
+              <span class="psign">Chandra Sekhara Babu</span>
+            </div>
+          </div>
+          <img id="dmPosterImgOverlay" alt="DM Target Card" title="Right-click to Copy Image">
+        </div>
+      </div>
+
+      <div class="note-editor">
+        <label for="cardCustomNote">✏️ Edit Note:</label>
+        <input type="text" id="cardCustomNote" class="inp" style="flex:1;height:30px;font-size:11.5px;"
+               value="As per Ravi Sir's & HO instructions, kindly prioritize pending Activations, AMC renewals & daily bookings today."
+               oninput="renderDmPosterCard()">
+      </div>
+
+      <div class="mfoot">
+        <div class="grp">
+          <button class="btn bw" onclick="navigateDmCard(-1)">⬅️ Prev</button>
+          <span id="cardIndexCounter" style="font-size:12px;font-weight:800;color:var(--fd);">1 / 1</span>
+          <button class="btn bw" onclick="navigateDmCard(1)">Next ➡️</button>
+        </div>
+        <div class="grp">
+          <button class="btn bg" id="copyPosterBtn" onclick="copyDmPosterImage()">📋 Copy Image</button>
+          <button class="btn bf" id="dlPosterBtn" onclick="downloadDmPosterImage()">📸 Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My SPOC Report Modal -->
+  <div class="ov" id="spocModal">
+    <div class="mbox" style="width:1240px;">
+      <div class="mhead"><h3>⭐ STATE SPOC DIRECT CONTRIBUTION — CHANDRA SEKHARA BABU</h3><button class="mcls" onclick="closeModal('spocModal')">✖</button></div>
+
+      <div class="spoc-q">
+        <div class="row">
+          <div class="grp" style="flex:1;"><span style="font-size:12px;font-weight:800;color:#7c4a12;">⚡ Tag Existing VLE (SPOC Only):</span><input type="text" id="spocGlobalSearch" class="inp" style="min-width:250px;flex:1;max-width:390px;" placeholder="Type CSC ID, USER_ID, Mobile or VLE Name..." oninput="renderSpocQuickSearch()"></div>
+          <div class="grp"><button class="btn bg" id="dlSpocImgBtn" onclick="downloadSpocSnapshot()">📸 SPOC PNG</button><button class="btn bf" onclick="downloadSpocExcel()">📥 SPOC Excel</button></div>
+        </div>
+        <div class="spoc-res" id="spocSearchResults"></div>
+      </div>
+
+      <div class="spoc-reg-box">
+        <div class="grp" style="flex:1;">
+          <span style="font-size:12px;font-weight:800;color:#0e3746;">🆕 Log SPOC New Reg (SPOC Only):</span>
+          <select id="spocRegDmSel" class="sel" style="min-width:190px;" title="Select District/DM for reference only"></select>
+          <input type="text" id="spocRegCsc" class="inp" style="width:135px;" placeholder="CSC ID (opt)">
+          <input type="text" id="spocRegVle" class="inp" style="width:175px;" placeholder="VLE Name (opt)">
+          <input type="text" id="spocRegMob" class="inp" style="width:125px;" placeholder="Mobile (opt)">
+        </div>
+        <button class="btn bs" style="height:31px;font-size:11.5px;" onclick="addSpocNewReg()">➕ Add SPOC New Reg</button>
+      </div>
+
+      <div class="mbody">
+        <div id="spocCaptureArea">
+          <div class="hdr" style="padding:11px 16px;"><div><h1 style="font-size:16.5px;">STATE SPOC DIRECT FOLLOW-UP, ACTIVATION & NEW REG REPORT</h1><p>Direct Conversions by Chandra Sekhara Babu (State Travel SPOC)</p></div><div class="hdr-r"><div class="hbadge" id="spocWeekBadge">📅 Week 1</div><div class="hdate" id="spocDateTxt">--</div></div></div>
+          <div class="kgrid" id="spocKpiGrid"></div>
+          <div class="tscroll"><table class="ttbl"><thead><tr>
+            <th class="thd">#</th><th class="thd">DISTRICT</th><th class="thd">DM (REF)</th><th class="thd">CSC ID</th><th class="thd">USER_ID</th><th class="thd">VLE NAME</th><th class="thd">MOBILE</th><th class="thd">SERVICE</th><th class="thd">LAST YR</th><th class="thd">WEEK</th><th class="thd">STATUS</th><th class="thd no-exp">ACTION</th>
+          </tr></thead><tbody id="spocTableBody"></tbody></table></div>
+          <div class="foot"><span>Note: Strictly State SPOC direct conversions only — excluded from DM achievement totals.</span><span>Chandra Sekhara Babu | CSC AP Travel Team</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Targets Modal -->
+  <div class="ov" id="targetsModal">
+    <div class="mbox" style="width:520px;">
+      <div class="mhead"><h3>⚙️ Configure Weekly & Monthly Targets</h3><button class="mcls" onclick="closeModal('targetsModal')">✖</button></div>
+      <div class="mbody" id="targetsModalBody"></div>
+      <div class="mfoot"><button class="btn bw" onclick="closeModal('targetsModal')">Cancel</button><button class="btn bf" onclick="saveTargetsFromModal()">✅ Apply Targets</button></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    var MULT = 4, VALID_WEEKS = ["W1","W2","W3","W4","W5"];
+    var WK_LBL = {W1:"Week 1 (Dec 1 – Dec 6)",W2:"Week 2 (Dec 7 – Dec 13)",W3:"Week 3 (Dec 14 – Dec 20)",W4:"Week 4 (Dec 21 – Dec 27)",W5:"Week 5 (Dec 28 – Dec 31)"};
+    var WK_RANGE = {W1:["Dec 1","Dec 6"],W2:["Dec 7","Dec 13"],W3:["Dec 14","Dec 20"],W4:["Dec 21","Dec 27"],W5:["Dec 28","Dec 31"]};
+    var PRESETS = {
+      W1:["W1"], W2:["W2"], W3:["W3"], W4:["W4"], W5:["W5"],
+      W1_W2:["W1","W2"], W2_W3:["W2","W3"],
+      W1_W3:["W1","W2","W3"], W2_W4:["W2","W3","W4"],
+      OVERALL:["W1","W2","W3","W4","W5"]
+    };
+
+    // DISTINCT VISUAL THEMES (IRCTC: Emerald Green | AMC: Royal Purple | REDBUS: Crimson Red | NEW REGS: Ocean Blue)
+    var THM = [
+      {h:"#14532d",sb:"#dcfce7",st:"#14532d",bd:"#86efac",b:"#15803d",ta:"#4ade80",bg1:"#f2fbf5",bg2:"#e6f7ec",sep:"#15803d",xf:"FFE9F2ED",xt:"FF1B4332"},
+      {h:"#5b21b6",sb:"#ede9fe",st:"#4c1d95",bd:"#c4b5fd",b:"#7c3aed",ta:"#c4b5fd",bg1:"#f8f5ff",bg2:"#efe9fe",sep:"#7c3aed",xf:"FFEDE9FE",xt:"FF5B21B6"},
+      {h:"#b91c1c",sb:"#fee2e2",st:"#991b1b",bd:"#fca5a5",b:"#dc2626",ta:"#fca5a5",bg1:"#fff5f5",bg2:"#feecec",sep:"#dc2626",xf:"FFFEE2E2",xt:"FF991B1B"},
+      {h:"#92400e",sb:"#fef3c7",st:"#78350f",bd:"#fcd34d",b:"#d97706",ta:"#fbbf24",bg1:"#fffdf2",bg2:"#fbf3d5",sep:"#d97706",xf:"FFFEF3C7",xt:"FF92400E"},
+      {h:"#115e59",sb:"#ccfbf1",st:"#115e59",bd:"#5eead4",b:"#0f766e",ta:"#5eead4",bg1:"#f2fdfa",bg2:"#e3f8f2",sep:"#0f766e",xf:"FFCCFBF1",xt:"FF115E59"}
+    ];
+    var REG_THM = {h:"#0c4a6e",sb:"#e0f2fe",st:"#0c4a6e",bd:"#7dd3fc",b:"#0284c7",bg1:"#f3faff",bg2:"#e5f3fc",sep:"#0284c7"};
+
+    var IDB_NAME = "CSC_AP_MorningReview_IDB", IDB_STORE = "kv", IDB_KEY = "portalState_v4";
+    var SK_M="cscApMR_M3", SK_R="cscApMR_R3", SK_T="cscApMR_T3", SK_I="cscApMR_I3", SK_S="cscApMR_S3", SK_SN="cscApMR_SN3", SK_EA="cscApMR_EA3", SK_W="cscApMR_W3", SK_WKS="cscApMR_WKS4";
+    var masterRows=[], decNewRegsMap={}, extraAmcMap={}, spocNewRegs=[], verticalTargets={IRCTC:5,AMC:2,REDBUS:3,DEC_NEW_REG:2,CAP_BY_POOL:1}, verticals=["IRCTC","AMC"];
+    var selectedWeeks=["W1"];
+    var curDms=[], activeModalDm="", activeCardDm="", singleDm=null, latestCanvas=null;
+    var isSyncedReady = false;
+
+    function $(id){return document.getElementById(id);}
+    function esc(s){
+      var a = String.fromCharCode(38);
+      return String(s == null ? "" : s)
+        .replace(/&/g, a + "amp;")
+        .replace(/</g, a + "lt;")
+        .replace(/>/g, a + "gt;")
+        .replace(/"/g, a + "quot;");
+    }
+    function jsArg(s){return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
+    function closeModal(id){$(id).style.display="none";}
+    function normSrv(s){return String(s||"IRCTC").trim().toUpperCase()||"IRCTC";}
+    function isAmc(s){return normSrv(s).indexOf("AMC")>-1;}
+    function isDone(r){var s=String(r.status||"").trim().toUpperCase();return isAmc(r.service)?(s==="COMPLETED"||s==="DONE"||s==="PAID"||s==="ACTIVATED"):(s==="ACTIVATED"||s==="ACTIVE"||s==="DONE"||s==="COMPLETED");}
+    function normBy(v){var s=String(v||"").trim().toUpperCase();return(s==="SPOC"||s.indexOf("CHANDRA")>-1)?"SPOC":"DM";}
+    function normWk(tag,st,srv){if(!isDone({status:st,service:srv}))return"";var c=String(tag||"").trim().toUpperCase();if(VALID_WEEKS.indexOf(c)>-1)return c;var m=c.match(/([1-5])/);return m?"W"+m[1]:"W1";}
+    function cleanId(v){return v==null?"":(typeof v==="number"?Math.round(v).toString():String(v).trim());}
+    function getThm(i){return THM[i%THM.length];}
+    function isCapByPool(){return verticalTargets.CAP_BY_POOL !== 0;}
+    function getDefTgt(v){return verticalTargets[v]!==undefined?(parseInt(verticalTargets[v],10)||0):(v.indexOf("AMC")>-1?2:(v.indexOf("IRCTC")>-1?5:3));}
+
+    // ================= MULTI-WEEK SELECTION ENGINE =================
+    function sortWeeks(arr){
+      var uniq=[];
+      for(var i=0;i<VALID_WEEKS.length;i++)if(arr.indexOf(VALID_WEEKS[i])>-1)uniq.push(VALID_WEEKS[i]);
+      return uniq.length ? uniq : ["W1"];
+    }
+    function isAllWeeks(){return selectedWeeks.length===VALID_WEEKS.length;}
+    function isWeekSelected(w){return selectedWeeks.indexOf(w)>-1;}
+    function getWeekMult(){return isAllWeeks()?MULT:Math.min(MULT,Math.max(1,selectedWeeks.length));}
+    function getViewTgt(v){return getDefTgt(v)*getWeekMult();}
+    function getEffTgt(v,pool){var base=getViewTgt(v);if(!isCapByPool())return base;return Math.min(base,parseInt(pool,10)||0);}
+    function isContiguous(wks){
+      if(wks.length<=1)return true;
+      for(var i=1;i<wks.length;i++){
+        if(VALID_WEEKS.indexOf(wks[i])!==VALID_WEEKS.indexOf(wks[i-1])+1)return false;
+      }
+      return true;
+    }
+    function getPeriodLabel(){
+      if(isAllWeeks())return "Overall December (All Weeks)";
+      if(selectedWeeks.length===1)return WK_LBL[selectedWeeks[0]]||selectedWeeks[0];
+      var joined=selectedWeeks.join(" + ");
+      if(isContiguous(selectedWeeks)){
+        var sDt=WK_RANGE[selectedWeeks[0]][0], eDt=WK_RANGE[selectedWeeks[selectedWeeks.length-1]][1];
+        return selectedWeeks.length+" Weeks: "+selectedWeeks[0]+"–"+selectedWeeks[selectedWeeks.length-1]+" ("+sDt+" – "+eDt+")";
+      }
+      return selectedWeeks.length+" Weeks: "+joined;
+    }
+    function getPeriodCode(){
+      if(isAllWeeks())return "OVERALL";
+      if(selectedWeeks.length===1)return selectedWeeks[0];
+      return isContiguous(selectedWeeks)?(selectedWeeks[0]+"-"+selectedWeeks[selectedWeeks.length-1]):selectedWeeks.join("+");
+    }
+    function getPeriodPrefix(){
+      if(isAllWeeks())return "DEC ";
+      if(selectedWeeks.length===1)return "WK ";
+      return selectedWeeks.length+"W ";
+    }
+    function getKpiPrefix(){
+      if(isAllWeeks())return "Overall Dec ";
+      if(selectedWeeks.length===1)return "Weekly ";
+      return selectedWeeks.length+"-Week ";
+    }
+    function getTagWk(){
+      if(selectedWeeks.length===1)return selectedWeeks[0];
+      if(!isAllWeeks())return selectedWeeks[selectedWeeks.length-1];
+      var d=new Date(),dy=d.getDate();
+      return d.getMonth()!==11?"W1":(dy<=6?"W1":dy<=13?"W2":dy<=20?"W3":dy<=27?"W4":"W5");
+    }
+
+    function syncWeekControls(){
+      var key = selectedWeeks.join(",");
+      var matched = "CUSTOM";
+      for(var pk in PRESETS){
+        if(PRESETS[pk].join(",")===key){matched=pk;break;}
+      }
+      $("weekSelect").value = matched;
+      var btns = document.querySelectorAll(".wpill");
+      for(var i=0;i<btns.length;i++){
+        var w = btns[i].getAttribute("data-wk");
+        btns[i].classList.toggle("on", isWeekSelected(w));
+      }
+      var lbl = getPeriodLabel();
+      $("weekBadge").innerText = (isAllWeeks()?"📊 ":"📅 ") + lbl;
+      if(isAllWeeks()) $("mainReportHeading").innerText = "CSC AP – OVERALL DECEMBER REVIEW REPORT";
+      else if(selectedWeeks.length>1) $("mainReportHeading").innerText = "CSC AP – "+selectedWeeks.length+" WEEKS COMBINED REVIEW REPORT";
+      else $("mainReportHeading").innerText = "CSC AP – DAILY MORNING REVIEW REPORT";
+    }
+
+    function handlePresetSelect(){
+      var v = $("weekSelect").value;
+      if(PRESETS[v]){
+        selectedWeeks = PRESETS[v].slice();
+        syncWeekControls();
+        if(masterRows.length) saveStore();
+        renderDashboard();
+      }else{
+        showToast("🎛️ Click W1–W5 buttons beside dropdown to pick any weeks!");
+      }
+    }
+
+    function toggleWeekPill(w){
+      var idx = selectedWeeks.indexOf(w);
+      if(idx>-1){
+        if(selectedWeeks.length===1){showToast("⚠️ At least 1 week must stay selected.");return;}
+        selectedWeeks.splice(idx,1);
+      }else{
+        selectedWeeks.push(w);
+      }
+      selectedWeeks = sortWeeks(selectedWeeks);
+      syncWeekControls();
+      if(masterRows.length) saveStore();
+      renderDashboard();
+    }
+
+    function getStat(d,v){return(d&&d.stats&&d.stats[v])?d.stats[v]:{pool:0,achieved:0,newlyToday:0,extra:0};}
+    function getGreet(){var h=new Date().getHours();return h>=17?"Good Evening":(h>=12?"Good Afternoon":"Good Morning");}
+    function dStrNow(){var d=new Date();return("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear();}
+
+    function ensureReg(dm){
+      if(!decNewRegsMap[dm]||typeof decNewRegsMap[dm]!=="object"){decNewRegsMap[dm]={W1:parseInt(decNewRegsMap[dm],10)||0,W2:0,W3:0,W4:0,W5:0};}
+      else{for(var i=0;i<VALID_WEEKS.length;i++)decNewRegsMap[dm][VALID_WEEKS[i]]=parseInt(decNewRegsMap[dm][VALID_WEEKS[i]],10)||0;}
+      return decNewRegsMap[dm];
+    }
+    function getRegTot(dm){var o=ensureReg(dm),s=0;for(var i=0;i<VALID_WEEKS.length;i++)s+=parseInt(o[VALID_WEEKS[i]],10)||0;return s;}
+    function getRegSelected(dm){var o=ensureReg(dm),s=0;for(var i=0;i<selectedWeeks.length;i++)s+=parseInt(o[selectedWeeks[i]],10)||0;return s;}
+
+    function ensureExtraAmc(dm){
+      if(!extraAmcMap[dm]||typeof extraAmcMap[dm]!=="object"){extraAmcMap[dm]={W1:parseInt(extraAmcMap[dm],10)||0,W2:0,W3:0,W4:0,W5:0};}
+      else{for(var i=0;i<VALID_WEEKS.length;i++)extraAmcMap[dm][VALID_WEEKS[i]]=parseInt(extraAmcMap[dm][VALID_WEEKS[i]],10)||0;}
+      return extraAmcMap[dm];
+    }
+    function getExtraAmcTot(dm){var o=ensureExtraAmc(dm),s=0;for(var i=0;i<VALID_WEEKS.length;i++)s+=parseInt(o[VALID_WEEKS[i]],10)||0;return s;}
+    function getExtraAmcVal(dm){
+      var o=ensureExtraAmc(dm), s=0;
+      for(var i=0;i<selectedWeeks.length;i++)s+=parseInt(o[selectedWeeks[i]],10)||0;
+      return s;
+    }
+
+    function sortVle(a,b){
+      var aa=isAmc(a.service)?1:0, ba=isAmc(b.service)?1:0; if(aa!==ba)return aa-ba;
+      var ai=normSrv(a.service)==="IRCTC"?0:1, bi=normSrv(b.service)==="IRCTC"?0:1; if(ai!==bi)return ai-bi;
+      var dl=(parseInt(b.lastYear,10)||0)-(parseInt(a.lastYear,10)||0); if(dl!==0)return dl;
+      return(parseInt(b.thisYear,10)||0)-(parseInt(a.thisYear,10)||0);
+    }
+
+    // ================= RELIABLE DUAL STORAGE (IndexedDB + localStorage) =================
+    function idbOpen(){
+      return new Promise(function(resolve,reject){
+        if(!window.indexedDB){reject(new Error("No IndexedDB"));return;}
+        var req=indexedDB.open(IDB_NAME,1);
+        req.onupgradeneeded=function(e){var db=e.target.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE);};
+        req.onsuccess=function(e){resolve(e.target.result);};
+        req.onerror=function(e){reject(e.target.error);};
+      });
+    }
+    function idbPut(obj){
+      return idbOpen().then(function(db){
+        return new Promise(function(resolve,reject){
+          var tx=db.transaction(IDB_STORE,"readwrite");
+          tx.objectStore(IDB_STORE).put(obj,IDB_KEY);
+          tx.oncomplete=function(){db.close();resolve(true);};
+          tx.onerror=function(e){db.close();reject(e.target.error);};
+        });
+      }).catch(function(){return false;});
+    }
+    function idbGet(){
+      return idbOpen().then(function(db){
+        return new Promise(function(resolve,reject){
+          var tx=db.transaction(IDB_STORE,"readonly");
+          var req=tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess=function(){db.close();resolve(req.result||null);};
+          req.onerror=function(e){db.close();reject(e.target.error);};
+        });
+      }).catch(function(){return null;});
+    }
+    function idbDel(){
+      return idbOpen().then(function(db){
+        return new Promise(function(resolve){
+          var tx=db.transaction(IDB_STORE,"readwrite");
+          tx.objectStore(IDB_STORE).delete(IDB_KEY);
+          tx.oncomplete=function(){db.close();resolve(true);};
+          tx.onerror=function(){db.close();resolve(false);};
+        });
+      }).catch(function(){return false;});
+    }
+
+    function saveStore(info){
+      var infoTxt = info || $("lastSyncInfo").innerText;
+      if(info) $("lastSyncInfo").innerText = info;
+      var payload = {
+        masterRows: masterRows,
+        decNewRegsMap: decNewRegsMap,
+        extraAmcMap: extraAmcMap,
+        spocNewRegs: spocNewRegs,
+        verticalTargets: verticalTargets,
+        lastSyncInfo: infoTxt,
+        selectedWeeks: selectedWeeks,
+        lastWeek: $("weekSelect").value || "W1",
+        savedAt: new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})
+      };
+      idbPut(payload);
+      try{
+        localStorage.setItem(SK_M,JSON.stringify(masterRows));
+        localStorage.setItem(SK_R,JSON.stringify(decNewRegsMap));
+        localStorage.setItem(SK_EA,JSON.stringify(extraAmcMap));
+        localStorage.setItem(SK_SN,JSON.stringify(spocNewRegs));
+        localStorage.setItem(SK_T,JSON.stringify(verticalTargets));
+        localStorage.setItem(SK_WKS,JSON.stringify(selectedWeeks));
+        localStorage.setItem(SK_W,$("weekSelect").value||"W1");
+        localStorage.setItem(SK_S,"1");
+        if(info) localStorage.setItem(SK_I,info);
+      }catch(e){}
+    }
+
+    function hydrateRows(arr){
+      var out=[];
+      for(var i=0;i<(arr||[]).length;i++){
+        var r=arr[i], sv=normSrv(r.service);
+        out.push({cscId:r.cscId||"",userId:r.userId||"",district:r.district||"",vleName:r.vleName||"",mobile:r.mobile||"",dmName:r.dmName||"Unassigned",service:sv,lastYear:String(parseInt(r.lastYear,10)||0),thisYear:String(parseInt(r.thisYear,10)||0),status:r.status||"Pending",weekTag:normWk(r.weekTag,r.status,sv),doneBy:normBy(r.doneBy),newlyMatched:false});
+      }
+      return out;
+    }
+
+    function loadStoreAsync(){
+      return idbGet().then(function(st){
+        if(st && Array.isArray(st.masterRows) && st.masterRows.length){
+          if(st.verticalTargets){for(var k in st.verticalTargets)verticalTargets[k]=st.verticalTargets[k];}
+          if(verticalTargets.CAP_BY_POOL===undefined) verticalTargets.CAP_BY_POOL=1;
+          masterRows = hydrateRows(st.masterRows);
+          decNewRegsMap = st.decNewRegsMap || {};
+          extraAmcMap = st.extraAmcMap || {};
+          spocNewRegs = Array.isArray(st.spocNewRegs) ? st.spocNewRegs : [];
+          if(Array.isArray(st.selectedWeeks) && st.selectedWeeks.length) selectedWeeks = sortWeeks(st.selectedWeeks);
+          else if(st.lastWeek && PRESETS[st.lastWeek]) selectedWeeks = PRESETS[st.lastWeek].slice();
+          isSyncedReady = true;
+          $("lastSyncInfo").innerText = "💾 Restored Saved Report (" + masterRows.length.toLocaleString("en-IN") + " VLEs" + (st.savedAt ? " • " + st.savedAt : "") + ")";
+          return true;
+        }
+        try{
+          var lt=localStorage.getItem(SK_T); if(lt){var pt=JSON.parse(lt);for(var tk in pt)verticalTargets[tk]=pt[tk];}
+          if(verticalTargets.CAP_BY_POOL===undefined) verticalTargets.CAP_BY_POOL=1;
+          var sm=localStorage.getItem(SK_M);
+          if(sm){
+            var arr=JSON.parse(sm);
+            if(Array.isArray(arr) && arr.length){
+              masterRows = hydrateRows(arr);
+              var sr=localStorage.getItem(SK_R); if(sr){var pr=JSON.parse(sr);for(var dm in pr)decNewRegsMap[dm]=(typeof pr[dm]==="object"&&pr[dm])?pr[dm]:{W1:parseInt(pr[dm],10)||0,W2:0,W3:0,W4:0,W5:0};}
+              var sea=localStorage.getItem(SK_EA); if(sea){var pea=JSON.parse(sea);for(var edm in pea)extraAmcMap[edm]=(typeof pea[edm]==="object"&&pea[edm])?pea[edm]:{W1:parseInt(pea[edm],10)||0,W2:0,W3:0,W4:0,W5:0};}
+              var ssn=localStorage.getItem(SK_SN); if(ssn){var psn=JSON.parse(ssn);if(Array.isArray(psn))spocNewRegs=psn;}
+              var swks=localStorage.getItem(SK_WKS);
+              var sw=localStorage.getItem(SK_W);
+              if(swks){try{var pw=JSON.parse(swks);if(Array.isArray(pw)&&pw.length)selectedWeeks=sortWeeks(pw);}catch(e){}}
+              else if(sw && PRESETS[sw]) selectedWeeks = PRESETS[sw].slice();
+              var si=localStorage.getItem(SK_I);
+              isSyncedReady = true;
+              $("lastSyncInfo").innerText = si || ("💾 Restored Saved Report (" + masterRows.length.toLocaleString("en-IN") + " VLEs)");
+              saveStore();
+              return true;
+            }
+          }
+        }catch(e){}
+        $("lastSyncInfo").innerText = "Status: Awaiting Master Excel Upload";
+        return false;
+      });
+    }
+
+    function refreshVerticals(){
+      if(!masterRows.length){verticals=["IRCTC","AMC"];}
+      else{
+        var mp={}; for(var i=0;i<masterRows.length;i++)mp[normSrv(masterRows[i].service)]=1;
+        verticals=Object.keys(mp).sort(function(a,b){var ra=a==="IRCTC"?0:(a.indexOf("AMC")>-1?1:2),rb=b==="IRCTC"?0:(b.indexOf("AMC")>-1?1:2);return ra!==rb?ra-rb:a.localeCompare(b);});
+      }
+      for(var j=0;j<verticals.length;j++)if(verticalTargets[verticals[j]]===undefined)verticalTargets[verticals[j]]=getDefTgt(verticals[j]);
+      if(verticalTargets.DEC_NEW_REG===undefined)verticalTargets.DEC_NEW_REG=2;
+      if(verticalTargets.CAP_BY_POOL===undefined)verticalTargets.CAP_BY_POOL=1;
+
+      var pf=$("perfFilter"), pv=pf.value;
+      var ph='<option value="ALL">All Employees (DMs)</option><option value="ZERO_ALL">🔴 Zero Across All</option>';
+      for(var k=0;k<verticals.length;k++)ph+='<option value="ZERO_'+esc(verticals[k])+'">🔴 Zero in '+esc(verticals[k])+' Only</option>';
+      ph+='<option value="ACHIEVED">✅ All Targets Achieved</option>';
+      pf.innerHTML=ph; pf.value=pv||"ALL"; if(!pf.value)pf.value="ALL";
+
+      var ms=$("modalServiceFilter");
+      var mh='<option value="ALL">All Services</option>';
+      for(var m=0;m<verticals.length;m++)mh+='<option value="'+esc(verticals[m])+'">'+esc(verticals[m])+' Only</option>';
+      ms.innerHTML=mh;
+    }
+
+    function handleMasterUpload(e){
+      var f=e.target.files[0]; if(!f)return;
+      if(typeof XLSX==="undefined"){showToast("❌ Excel library loading, wait 2 sec & retry.");e.target.value="";return;}
+      var rd=new FileReader();
+      rd.onload=function(ev){
+        try{
+          var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});
+          var mName=wb.SheetNames[0];
+          for(var s=0;s<wb.SheetNames.length;s++)if(wb.SheetNames[s].toLowerCase().indexOf("master")>-1){mName=wb.SheetNames[s];break;}
+          var rows=XLSX.utils.sheet_to_json(wb.Sheets[mName],{header:1,defval:"",raw:true});
+          if(!rows||rows.length<2){showToast("❌ Excel is empty!");return;}
+          var hdr=rows[0].map(function(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");});
+          function fc(ps,fb){for(var p=0;p<ps.length;p++)for(var c=0;c<hdr.length;c++)if(hdr[c]===ps[p]||hdr[c].indexOf(ps[p])>-1)return c;return fb;}
+          var iC=fc(["cscid"],0),iU=fc(["userid","irctcid"],1),iD=fc(["districtname","district"],2),iV=fc(["vlename"],3),iM=fc(["mobile","phone"],4),iDm=fc(["dmname","employeename","empname"],5),iS=fc(["service","vertical","type"],6),iL=fc(["lastyear","fy2526"],7),iT=fc(["thisyear","fy2627"],8),iSt=fc(["status","remarks"],9),iW=fc(["week","weektag"],10),iB=fc(["doneby","credit"],11);
+          var defW=getTagWk(); masterRows=[];
+          for(var i=1;i<rows.length;i++){
+            var r=rows[i]; if(!r||!r.length)continue;
+            var csc=cleanId(r[iC]), uid=String(r[iU]||"").trim(), dm=String(r[iDm]||"").trim();
+            if(!csc&&!uid&&!dm)continue; if(dm.toUpperCase().indexOf("TOTAL")>-1)continue;
+            var sv=normSrv(r[iS]||"IRCTC"), st=String(r[iSt]||"Pending").trim()||"Pending";
+            var rw=(iW>-1&&r.length>iW)?String(r[iW]||"").trim():"", rb=(iB>-1&&r.length>iB)?String(r[iB]||"").trim():"DM";
+            var dn=isDone({status:st,service:sv});
+            masterRows.push({cscId:csc,userId:uid,district:String(r[iD]||"").trim(),vleName:String(r[iV]||"").trim(),mobile:cleanId(r[iM]),dmName:dm||"Unassigned",service:sv,lastYear:String(parseInt(r[iL],10)||0),thisYear:String(parseInt(r[iT],10)||0),status:st,weekTag:dn?(normWk(rw,st,sv)||defW):"",doneBy:normBy(rb),newlyMatched:false});
+          }
+          var regSh="";
+          for(var rs=0;rs<wb.SheetNames.length;rs++){var sn=wb.SheetNames[rs].toLowerCase();if(sn.indexOf("dec_new")>-1||sn==="new_regs"){regSh=wb.SheetNames[rs];break;}}
+          if(regSh){
+            var rr=XLSX.utils.sheet_to_json(wb.Sheets[regSh],{header:1,defval:"",raw:false});
+            if(rr.length>1){
+              var rh=rr[0].map(function(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");});
+              var rdI=rh.findIndex(function(h){return h.indexOf("dm")>-1||h.indexOf("name")>-1;}), w1=rh.findIndex(function(h){return h==="w1";}), w2=rh.findIndex(function(h){return h==="w2";}), w3=rh.findIndex(function(h){return h==="w3";}), w4=rh.findIndex(function(h){return h==="w4";}), w5=rh.findIndex(function(h){return h==="w5";}), totI=rh.findIndex(function(h){return h.indexOf("total")>-1;});
+              for(var ri=1;ri<rr.length;ri++){
+                var dn2=String(rr[ri][rdI>-1?rdI:0]||"").trim(); if(!dn2||dn2.toUpperCase().indexOf("TOTAL")>-1)continue;
+                if(w1>-1)decNewRegsMap[dn2]={W1:parseInt(rr[ri][w1],10)||0,W2:w2>-1?(parseInt(rr[ri][w2],10)||0):0,W3:w3>-1?(parseInt(rr[ri][w3],10)||0):0,W4:w4>-1?(parseInt(rr[ri][w4],10)||0):0,W5:w5>-1?(parseInt(rr[ri][w5],10)||0):0};
+                else if(totI>-1)decNewRegsMap[dn2]={W1:parseInt(rr[ri][totI],10)||0,W2:0,W3:0,W4:0,W5:0};
+              }
+            }
+          }
+          var eaSh="";
+          for(var es=0;es<wb.SheetNames.length;es++){var esn=wb.SheetNames[es].toLowerCase();if(esn.indexOf("extra_amc")>-1||esn==="extraamc"){eaSh=wb.SheetNames[es];break;}}
+          if(eaSh){
+            var er=XLSX.utils.sheet_to_json(wb.Sheets[eaSh],{header:1,defval:"",raw:false});
+            if(er.length>1){
+              var eh=er[0].map(function(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");});
+              var edI=eh.findIndex(function(h){return h.indexOf("dm")>-1||h.indexOf("name")>-1;}), ew1=eh.findIndex(function(h){return h==="w1";}), ew2=eh.findIndex(function(h){return h==="w2";}), ew3=eh.findIndex(function(h){return h==="w3";}), ew4=eh.findIndex(function(h){return h==="w4";}), ew5=eh.findIndex(function(h){return h==="w5";}), etotI=eh.findIndex(function(h){return h.indexOf("total")>-1;});
+              for(var ei=1;ei<er.length;ei++){
+                var edn=String(er[ei][edI>-1?edI:0]||"").trim(); if(!edn||edn.toUpperCase().indexOf("TOTAL")>-1)continue;
+                if(ew1>-1)extraAmcMap[edn]={W1:parseInt(er[ei][ew1],10)||0,W2:ew2>-1?(parseInt(er[ei][ew2],10)||0):0,W3:ew3>-1?(parseInt(er[ei][ew3],10)||0):0,W4:ew4>-1?(parseInt(er[ei][ew4],10)||0):0,W5:ew5>-1?(parseInt(er[ei][ew5],10)||0):0};
+                else if(etotI>-1)extraAmcMap[edn]={W1:parseInt(er[ei][etotI],10)||0,W2:0,W3:0,W4:0,W5:0};
+              }
+            }
+          }
+          var spocSh="";
+          for(var ss=0;ss<wb.SheetNames.length;ss++){var ssn2=wb.SheetNames[ss].toLowerCase();if(ssn2.indexOf("spoc_new")>-1||ssn2.indexOf("spocnew")>-1){spocSh=wb.SheetNames[ss];break;}}
+          if(spocSh){
+            var srw=XLSX.utils.sheet_to_json(wb.Sheets[spocSh],{header:1,defval:"",raw:true});
+            spocNewRegs=[];
+            for(var si=1;si<srw.length;si++){
+              var sr=srw[si]; if(!sr||!sr.length)continue;
+              var dmVal=String(sr[2]||"").trim(); if(!dmVal)continue;
+              spocNewRegs.push({
+                id: String(sr[0]||("sr_"+Date.now()+"_"+si)),
+                district: String(sr[1]||"Andhra Pradesh").trim(),
+                dmName: dmVal,
+                cscId: cleanId(sr[3]),
+                vleName: String(sr[4]||"New VLE Reg").trim(),
+                mobile: cleanId(sr[5]),
+                weekTag: VALID_WEEKS.indexOf(String(sr[6]||"").trim().toUpperCase())>-1 ? String(sr[6]).trim().toUpperCase() : "W1",
+                creditedToDm: false
+              });
+            }
+          }
+          for(var ts=0;ts<wb.SheetNames.length;ts++){
+            if(wb.SheetNames[ts].toLowerCase().indexOf("target")>-1){
+              var tr=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[ts]],{header:1,defval:"",raw:false});
+              for(var ti=1;ti<tr.length;ti++){
+                var tk=String(tr[ti][0]||"").trim().toUpperCase(), tv=parseInt(tr[ti][1],10);
+                if(tk==="CAP_BY_POOL"&&!isNaN(tv))verticalTargets.CAP_BY_POOL=tv?1:0;
+                else if(tk&&!isNaN(tv))verticalTargets[tk]=tv;
+              }
+            }
+          }
+          singleDm=null; updateChip(); refreshVerticals();
+          isSyncedReady = true;
+          $("dailyUploadLbl").classList.add("pulse");
+          var bn=$("matchBanner");
+          bn.innerHTML='✅ <strong>Master Excel Loaded ('+masterRows.length.toLocaleString("en-IN")+' VLEs | '+verticals.join(", ")+') & Auto-Saved!</strong> Now upload <strong>Step 2 (Daily Txns CSV)</strong> to cross-check today\'s new activations.';
+          bn.style.display="block";
+          saveStore("✅ Master Saved ("+masterRows.length.toLocaleString("en-IN")+" VLEs) — Ready for Step 2 CSV");
+          renderDashboard();
+          showToast("✅ Master Excel loaded & saved! Upload Step 2 CSV anytime.");
+        }catch(err){showToast("❌ Error reading Master Excel: "+err.message);}
+        finally{e.target.value="";}
+      };
+      rd.readAsArrayBuffer(f);
+    }
+
+    function skipDailySyncAndView(){
+      isSyncedReady = true;
+      $("dailyUploadLbl").classList.remove("pulse");
+      saveStore("✅ Master Viewed Directly ("+masterRows.length.toLocaleString("en-IN")+" VLEs)");
+      renderDashboard();
+      showToast("👁️ Showing Master Excel directly.");
+    }
+
+    function handleDailyUpload(e){
+      var f=e.target.files[0]; if(!f)return;
+      if(!masterRows.length){showToast("⚠️ First upload Step 1 (Master Excel)!");e.target.value="";return;}
+      var rd=new FileReader();
+      rd.onload=function(ev){
+        try{
+          var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});
+          var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false});
+          if(!rows.length){showToast("❌ Daily Txns file is empty!");return;}
+          var col=8, sr=0;
+          if(rows[0]&&rows[0].length){
+            var h0=rows[0].map(function(c){return String(c||"").toLowerCase().replace(/[^a-z0-9]/g,"");});
+            if(h0[8]&&(h0[8].indexOf("userid")>-1||h0[8].indexOf("irctcid")>-1)){col=8;sr=1;}
+            else{
+              var di=h0.findIndex(function(c){return c==="userid"||c==="irctcid";});
+              if(di>-1){col=di;sr=1;}
+              else if(h0.some(function(c){return c.indexOf("date")>-1||c.indexOf("txn")>-1||c.indexOf("id")>-1||c.indexOf("pnr")>-1;})){col=8;sr=1;}
+            }
+          }
+          var map={};
+          for(var i=sr;i<rows.length;i++){
+            if(!rows[i]||rows[i].length<=col)continue;
+            var u=String(rows[i][col]||"").trim().toUpperCase();
+            if(u&&u!=="-"&&u!=="USER_ID"&&u!=="USERID")map[u]=(map[u]||0)+1;
+          }
+          var tw=getTagWk(), na=0, aa=0;
+          for(var m=0;m<masterRows.length;m++){
+            var it=masterRows[m]; it.newlyMatched=false;
+            if(isAmc(it.service))continue;
+            var mu=String(it.userId||"").trim().toUpperCase();
+            if(mu&&map[mu]){
+              if(!isDone(it)){it.status="ACTIVATED";it.weekTag=tw;it.newlyMatched=true;na++;}
+              else{if(!it.weekTag)it.weekTag=tw;aa++;}
+            }
+          }
+          isSyncedReady = true;
+          $("dailyUploadLbl").classList.remove("pulse");
+          var bn=$("matchBanner");
+          bn.innerHTML='⚡ <strong>Both Files Cross-Checked ('+esc(f.name)+'):</strong> Scanned <strong>'+Object.keys(map).length.toLocaleString("en-IN")+'</strong> unique USER_IDs (Col I) → <strong style="color:#15803d;">'+na+' newly ACTIVATED ('+tw+')</strong> ('+aa+' already active). Auto-saved in browser!';
+          bn.style.display="block";
+          saveStore("✅ Synced ("+tw+") at "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})+" | +"+na+" Activated");
+          renderDashboard(); showToast("⚡ Synced! "+na+" VLEs marked ACTIVATED in "+tw+"!");
+        }catch(err){showToast("❌ Error reading Daily CSV: "+err.message);}
+        finally{e.target.value="";}
+      };
+      rd.readAsArrayBuffer(f);
+    }
+
+    function toggleDmFilter(dm){singleDm=(singleDm===dm)?null:dm;updateChip();renderDashboard();}
+    function clearDmFilter(){singleDm=null;updateChip();renderDashboard();}
+    function updateChip(){$("dmFilterChip").style.display=singleDm?"inline-flex":"none";if(singleDm)$("dmFilterChipText").innerText="👤 "+singleDm;}
+
+    function buildSummary(){
+      var allW=isAllWeeks(), mp={};
+      for(var i=0;i<masterRows.length;i++){
+        var r=masterRows[i], dm=r.dmName||"Unassigned", sv=normSrv(r.service);
+        if(!mp[dm]){
+          ensureReg(dm);
+          var st={};
+          for(var j=0;j<verticals.length;j++)st[verticals[j]]={pool:0,achieved:0,newlyToday:0,extra:0};
+          mp[dm]={dmName:dm,stats:st,newRegSelected:getRegSelected(dm),newRegTotal:getRegTot(dm)};
+        }
+        if(!mp[dm].stats[sv])mp[dm].stats[sv]={pool:0,achieved:0,newlyToday:0,extra:0};
+        mp[dm].stats[sv].pool++;
+        if(r.doneBy!=="SPOC" && isDone(r) && (allW||isWeekSelected(r.weekTag))){
+          mp[dm].stats[sv].achieved++;
+          if(r.newlyMatched)mp[dm].stats[sv].newlyToday++;
+        }
+      }
+      var dmKeys=Object.keys(mp);
+      for(var k=0;k<dmKeys.length;k++){
+        var dmk=dmKeys[k], ex=getExtraAmcVal(dmk);
+        if(ex>0){
+          for(var v=0;v<verticals.length;v++){
+            if(isAmc(verticals[v])){
+              mp[dmk].stats[verticals[v]].extra=ex;
+              mp[dmk].stats[verticals[v]].achieved+=ex;
+              break;
+            }
+          }
+        }
+      }
+      return dmKeys.sort().map(function(k){return mp[k];});
+    }
+
+    function getFilteredSpocNewRegs(){
+      var allW=isAllWeeks(), res=[];
+      for(var i=0;i<spocNewRegs.length;i++){
+        if(allW||isWeekSelected(spocNewRegs[i].weekTag))res.push(spocNewRegs[i]);
+      }
+      return res;
+    }
+
+    function renderSpocStrip(){
+      var allW=isAllWeeks(), cnt={}, tot=0;
+      for(var i=0;i<verticals.length;i++)cnt[verticals[i]]=0;
+      if(isSyncedReady){
+        for(var j=0;j<masterRows.length;j++){
+          var r=masterRows[j];
+          if(r.doneBy==="SPOC"&&isDone(r)&&(allW||isWeekSelected(r.weekTag))){var sv=normSrv(r.service);cnt[sv]=(cnt[sv]||0)+1;tot++;}
+        }
+      }
+      var spocRegsCnt = isSyncedReady ? getFilteredSpocNewRegs().length : 0;
+      tot += spocRegsCnt;
+      var h="";
+      for(var k=0;k<verticals.length;k++)h+='<span class="spoc-p">'+esc(verticals[k])+': '+(cnt[verticals[k]]||0)+'</span>';
+      h+='<span class="spoc-p regp">New Regs: '+spocRegsCnt+'</span>';
+      h+='<span class="spoc-p tot">Total Direct: '+tot+'</span>';
+      $("spocPillsContainer").innerHTML=h;
+    }
+
+    function renderDashboard(){
+      var allW=isAllWeeks(), pCode=getPeriodCode(), pPref=getPeriodPrefix(), regTgt=parseInt(verticalTargets.DEC_NEW_REG,10)||2;
+      var mp=[];
+      for(var m=0;m<verticals.length;m++)mp.push("✅ <strong>"+getDefTgt(verticals[m])+" "+esc(verticals[m])+"</strong>/Wk");
+      mp.push("✅ <strong>"+regTgt+" New Regs</strong> (Dec)"); mp.push("📈 <strong>Improve Daily Txns</strong>");
+      $("mandateText").innerHTML="🎯 <strong>HO & Ravi Sir Targets (Per DM):</strong>   "+mp.join("  |  ")+(isCapByPool()?'<span class="cap-badge">🔒 Target Auto-Capped to Pool</span>':"");
+      renderSpocStrip();
+
+      if(masterRows.length > 0 && !isSyncedReady){
+        $("stepWaitBox").style.display="flex";
+        $("mainTableWrap").style.display="none";
+        renderKpis([],0);
+        return;
+      }
+      $("stepWaitBox").style.display="none";
+      $("mainTableWrap").style.display="block";
+
+      // HEADER WITH DEDICATED ACHIEVEMENT % COLUMN PER VERTICAL & NEW REGS
+      var r1='<tr><th rowspan="2" class="thd" style="width:34px;">#</th><th rowspan="2" class="thdm" style="min-width:180px;">DM / EMPLOYEE NAME</th>', r2='<tr>';
+      for(var vi=0;vi<verticals.length;vi++){
+        var v=verticals[vi], t=getThm(vi), tgBase=getViewTgt(v);
+        var hdrTitle=pPref+v+" ("+(isCapByPool()?"MAX ":"TGT ")+tgBase+")";
+        r1+='<th colspan="5" style="background:'+t.h+';border-right:3px solid '+t.sep+';">'+esc(hdrTitle)+'</th>';
+        r2+='<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:1px solid '+t.bd+';">POOL</th>' +
+            '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:1px solid '+t.bd+';">TGT</th>' +
+            '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:1px solid '+t.bd+';">'+(isAmc(v)?"COMP":"ACH")+'</th>' +
+            '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:1px solid '+t.bd+';">PEND</th>' +
+            '<th class="subth" style="background:'+t.sb+';color:'+t.st+';border-right:3px solid '+t.sep+';">%</th>';
+      }
+      r1+='<th colspan="4" style="background:'+REG_THM.h+';border-right:3px solid '+REG_THM.sep+';">NEW REGS (TGT: '+regTgt+')</th><th rowspan="2" class="thd">STATUS</th><th rowspan="2" class="thd no-exp">ACTIONS</th></tr>';
+      r2+='<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">TGT</th>' +
+          '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">ACH</th>' +
+          '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:1px solid '+REG_THM.bd+';">PEND</th>' +
+          '<th class="subth" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-right:3px solid '+REG_THM.sep+';">%</th></tr>';
+      $("summaryHead").innerHTML=r1+r2;
+
+      var cols=8+verticals.length*5, allDms=buildSummary(), tb=$("summaryBody"), tf=$("summaryFoot");
+      if(!allDms.length){
+        curDms=[]; tb.innerHTML='<tr><td colspan="'+cols+'" style="padding:36px;color:var(--m);font-weight:800;">📁 Step 1: Upload your <strong>Master Excel</strong> → Step 2: Upload <strong>Daily Txns CSV</strong> to cross-check & generate the Morning Review.</td></tr>';
+        tf.innerHTML=""; renderKpis([],0); return;
+      }
+
+      var fm=$("perfFilter").value, q=$("dmSearch").value.trim().toLowerCase();
+      var filt=allDms.filter(function(d){
+        if(singleDm&&d.dmName!==singleDm)return false;
+        if(q&&d.dmName.toLowerCase().indexOf(q)===-1)return false;
+        if(fm==="ZERO_ALL"){
+          for(var j=0;j<verticals.length;j++)if(getStat(d,verticals[j]).achieved>0)return false;
+          if(allW ? d.newRegTotal>0 : d.newRegSelected>0)return false;
+          return true;
+        }
+        if(fm.indexOf("ZERO_")===0){
+          var fv=fm.slice(5), fst=getStat(d,fv);
+          return getEffTgt(fv,fst.pool)>0 && fst.achieved===0;
+        }
+        if(fm==="ACHIEVED"){
+          for(var k=0;k<verticals.length;k++){
+            var kv=verticals[k], kst=getStat(d,kv);
+            if(kst.achieved<getEffTgt(kv,kst.pool))return false;
+          }
+          return true;
+        }
+        return true;
+      });
+      curDms=filt;
+
+      var zc=0;
+      for(var zi=0;zi<filt.length;zi++){
+        var az=true;
+        for(var zj=0;zj<verticals.length;zj++)if(getStat(filt[zi],verticals[zj]).achieved>0){az=false;break;}
+        if(allW ? filt[zi].newRegTotal>0 : filt[zi].newRegSelected>0) az=false;
+        if(az)zc++;
+      }
+      renderKpis(filt,zc);
+
+      if(!filt.length){tb.innerHTML='<tr><td colspan="'+cols+'" style="padding:28px;color:#b91c1c;font-weight:800;">No DM matches the filter.</td></tr>';tf.innerHTML="";return;}
+
+      var gt={v:{},rt:0,ra:0,rp:0}, h="";
+      for(var g0=0;g0<verticals.length;g0++)gt.v[verticals[g0]]={p:0,t:0,a:0,d:0};
+
+      for(var i=0;i<filt.length;i++){
+        var d=filt[i], met=true, zero=true, vc="", isEven=(i%2===1);
+        var sd=jsArg(d.dmName);
+
+        for(var j=0;j<verticals.length;j++){
+          var vn=verticals[j], t=getThm(j), st=getStat(d,vn);
+          var baseTg=getViewTgt(vn), tg=getEffTgt(vn,st.pool), pn=Math.max(0,tg-st.achieved);
+          var capped=(isCapByPool() && st.pool<baseTg);
+          var rTint=isEven?t.bg2:t.bg1, sepSt='border-right:3px solid '+t.sep+'!important;';
+
+          gt.v[vn].p+=st.pool; gt.v[vn].t+=tg; gt.v[vn].a+=st.achieved; gt.v[vn].d+=pn;
+          if(st.achieved<tg)met=false;
+          if(st.achieved>0)zero=false;
+
+          var isNoPool=(tg===0 && st.achieved===0);
+          var cls=isNoPool?"na0":(st.achieved===0?"z0":(st.achieved>=tg?"hit":"mid"));
+          var achBg=isNoPool?(' style="background:'+rTint+';"'):'';
+          var achCell=isAmc(vn)
+            ? '<td class="'+cls+'"'+achBg+'><div class="stp"><button class="sbtn" onclick="chgExtraAmc(\''+sd+'\',-1)" title="Remove Extra AMC">−</button><span class="sval">'+(isNoPool?'—':st.achieved)+'</span><button class="sbtn" onclick="chgExtraAmc(\''+sd+'\',1)" title="Add Extra AMC (Outside List)">+</button></div>'+(st.extra>0?'<span class="wkm">(+'+st.extra+' Extra)</span>':'')+'</td>'
+            : '<td class="'+cls+'"'+achBg+'>'+(isNoPool?'—':(st.achieved+(st.newlyToday>0?'<span class="ntag">+'+st.newlyToday+'</span>':'')))+'</td>';
+
+          var vPct = isNoPool ? null : (tg>0 ? Math.round((st.achieved/tg)*100) : 100);
+          var pctCls = isNoPool ? "na0" : (vPct>=100 ? "pct-hi" : (vPct>0 ? "pct-md" : "pct-lo"));
+          var pctDisp = isNoPool ? "—" : (vPct+"%");
+          var pctBg = (vPct!==null && vPct>=100) ? '' : ('background:'+rTint+';');
+
+          var tgtDisp=tg+(capped?'<span class="cap-dot" title="Capped to Assigned Pool ('+st.pool+')">*</span>':'');
+          var pendDisp=isNoPool?'—':pn;
+          vc+='<td style="background:'+rTint+';color:var(--m);">'+st.pool+'</td>' +
+              '<td style="background:'+rTint+';color:'+t.st+';">'+tgtDisp+'</td>' +
+              achCell +
+              '<td class="'+(isNoPool?'na0':(pn===0?'pd':'pp'))+'" style="background:'+rTint+';">'+pendDisp+'</td>' +
+              '<td class="'+pctCls+'" style="'+pctBg+sepSt+'">'+pctDisp+'</td>';
+        }
+
+        if(allW ? d.newRegTotal>0 : d.newRegSelected>0) zero=false;
+        var rp=Math.max(0,regTgt-d.newRegTotal), rc=d.newRegTotal===0?"z0":(d.newRegTotal>=regTgt?"hit":"mid");
+        var rPct=regTgt>0?Math.round((d.newRegTotal/regTgt)*100):100;
+        var rPctCls=rPct>=100?"pct-hi":(rPct>0?"pct-md":"pct-lo");
+        var regTint=isEven?REG_THM.bg2:REG_THM.bg1, regSep='border-right:3px solid '+REG_THM.sep+'!important;';
+        var rPctBg=rPct>=100?'':('background:'+regTint+';');
+        gt.rt+=regTgt; gt.ra+=d.newRegTotal; gt.rp+=rp;
+
+        var sb=met?'<span class="bok">✅ MET</span>':(zero?'<span class="bzr">🔴 ZERO</span>':'<span class="bpt">🔵 WIP</span>');
+        var stCellCls=met?'st-met-cell':(zero?'st-zero-cell':'st-wip-cell');
+        var wn=(!allW&&d.newRegTotal>0)?'<span class="wkm">('+pCode+': '+d.newRegSelected+')</span>':'';
+
+        h+='<tr><td>'+(i+1)+'</td><td class="tddm" ondblclick="toggleDmFilter(\''+sd+'\')" title="Double-click to filter">'+esc(d.dmName)+'</td>'+vc+
+           '<td style="background:'+regTint+';color:'+REG_THM.st+';">'+regTgt+'</td>' +
+           '<td class="'+rc+'"><div class="stp"><button class="sbtn" onclick="chgReg(\''+sd+'\',-1)">−</button><span class="sval">'+d.newRegTotal+'</span><button class="sbtn" onclick="chgReg(\''+sd+'\',1)">+</button></div>'+wn+'</td>' +
+           '<td class="'+(rp===0?'pd':'pp')+'" style="background:'+regTint+';">'+rp+'</td>' +
+           '<td class="'+rPctCls+'" style="'+rPctBg+regSep+'">'+rPct+'%</td>' +
+           '<td class="'+stCellCls+'">'+sb+'</td>' +
+           '<td class="no-exp"><button class="mbtn cb" onclick="openDmCardModal(\''+sd+'\')">🖼️ Card</button><button class="mbtn" onclick="openVleModal(\''+sd+'\')">📋 VLEs</button><button class="mbtn dl" onclick="downloadDmExcel(\''+sd+'\')">📥 Excel</button></td></tr>';
+      }
+      tb.innerHTML=h;
+
+      if(filt.length>1){
+        var tv="", stg=0, sac=0;
+        for(var ti=0;ti<verticals.length;ti++){
+          var tn=verticals[ti], tt=getThm(ti), g=gt.v[tn]; stg+=g.t; sac+=g.a;
+          var gPct = g.t ? Math.round((g.a/g.t)*100) : 0;
+          tv+='<td style="color:#d5cfbe!important;">'+g.p+'</td>' +
+              '<td style="color:#e6c885!important;">'+g.t+'</td>' +
+              '<td style="color:'+tt.ta+'!important;">'+g.a+'</td>' +
+              '<td style="color:#f87171!important;">'+g.d+'</td>' +
+              '<td style="color:#fde68a!important;border-right:3px solid '+tt.sep+'!important;">'+gPct+'%</td>';
+        }
+        var grPct = gt.rt ? Math.round((gt.ra/gt.rt)*100) : 0;
+        tf.innerHTML='<tr class="trow"><td colspan="2" class="tlbl">DM GRAND TOTAL ('+filt.length+' DMs)</td>'+tv+
+                     '<td style="color:#e6c885!important;">'+gt.rt+'</td>' +
+                     '<td style="color:#7dd3fc!important;">'+gt.ra+'</td>' +
+                     '<td style="color:#f87171!important;">'+gt.rp+'</td>' +
+                     '<td style="color:#fde68a!important;border-right:3px solid '+REG_THM.sep+'!important;">'+grPct+'%</td>' +
+                     '<td style="color:#e6c885!important;">'+(stg?Math.round(sac/stg*100):0)+'%</td><td class="no-exp">--</td></tr>';
+      }else tf.innerHTML="";
+    }
+
+    function renderKpis(dms,zc){
+      var regTgt=parseInt(verticalTargets.DEC_NEW_REG,10)||2, kPref=getKpiPrefix(), h="";
+      function p(a,t){return t?Math.round(a/t*100):0;}
+      for(var i=0;i<verticals.length;i++){
+        var v=verticals[i], t=getThm(i), pt=getViewTgt(v), tt=0, ta=0, tp=0;
+        for(var j=0;j<dms.length;j++){
+          var st=getStat(dms[j],v);
+          tt+=getEffTgt(v,st.pool);
+          ta+=st.achieved;
+          tp+=st.pool;
+        }
+        var pct = p(ta,tt);
+        var capNote=(isCapByPool() && tt < dms.length*pt) ? ("Pool: "+tp+" | Capped") : (pt+"/DM");
+        h+='<div class="kcard" style="border-left-color:'+t.h+';"><span class="klbl">'+esc(kPref+v+" ("+capNote+")")+'</span><div class="kval-row"><span class="kval" style="color:'+t.h+';">'+ta+' / '+tt+'</span><span class="kpct-pill" style="background:'+t.sb+';color:'+t.st+';border-color:'+t.bd+';">'+pct+'%</span></div><span class="ksub">'+pct+'% DM Achieved | Pending: '+Math.max(0,tt-ta)+'</span></div>';
+      }
+      var rt=dms.length*regTgt, ra=0; for(var k=0;k<dms.length;k++)ra+=dms[k].newRegTotal;
+      var rpct = p(ra,rt);
+      h+='<div class="kcard" style="border-left-color:'+REG_THM.h+';"><span class="klbl">DM Dec New Regs ('+regTgt+'/DM)</span><div class="kval-row"><span class="kval" style="color:'+REG_THM.h+';">'+ra+' / '+rt+'</span><span class="kpct-pill" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-color:'+REG_THM.bd+';">'+rpct+'%</span></div><span class="ksub">'+rpct+'% DM Achieved | Pending: '+Math.max(0,rt-ra)+'</span></div>';
+      h+='<div class="kcard kz"><span class="klbl">Zero-Achiever DMs</span><span class="kval" style="color:#dc2626;">'+zc+'</span><span class="ksub">Out of '+dms.length+' DM(s)</span></div>';
+      $("dynamicKpiGrid").innerHTML=h;
+    }
+
+    function chgReg(dm,dlt){
+      var o=ensureReg(dm), w=getTagWk();
+      if(dlt>0)o[w]=(o[w]||0)+1;
+      else if(o[w]>0)o[w]--;
+      else for(var i=VALID_WEEKS.length-1;i>=0;i--)if(o[VALID_WEEKS[i]]>0){o[VALID_WEEKS[i]]--;break;}
+      saveStore(); renderDashboard(); showToast("✅ "+dm+": Dec New Regs = "+getRegTot(dm));
+    }
+
+    function chgExtraAmc(dm,dlt){
+      var o=ensureExtraAmc(dm), w=getTagWk();
+      if(dlt>0){ o[w]=(o[w]||0)+1; }
+      else{
+        var dec=false;
+        for(var i=selectedWeeks.length-1;i>=0;i--){
+          var sw=selectedWeeks[i];
+          if(o[sw]>0){o[sw]--;dec=true;break;}
+        }
+        if(!dec){showToast("ℹ️ Selected weeks lo Extra AMC 0 undi. List AMC ni 📋 VLEs lo marchandi.");return;}
+      }
+      saveStore(); renderDashboard();
+      showToast("✅ "+dm+": Extra AMC ("+getPeriodCode()+") = "+getExtraAmcVal(dm));
+    }
+
+    function openTargetsModal(){
+      var h='<p style="font-size:12px;font-weight:700;color:var(--m);margin-bottom:10px;">Set weekly target per DM. Multi-week reports (2W / 3W / Overall) multiply automatically!</p>';
+      for(var i=0;i<verticals.length;i++)h+='<div class="trow-cfg"><label>🎯 '+esc(verticals[i])+' — Weekly Target</label><input type="number" min="0" max="500" class="dtgt" data-v="'+esc(verticals[i])+'" value="'+getDefTgt(verticals[i])+'"></div>';
+      h+='<div class="trow-cfg" style="background:var(--gs);border-color:var(--g);"><label style="color:#7c4a12;">🆕 Dec New Regs — Monthly Target</label><input type="number" min="0" max="100" class="dtgt" data-v="DEC_NEW_REG" value="'+(parseInt(verticalTargets.DEC_NEW_REG,10)||2)+'"></div>';
+      h+='<div class="trow-cfg" style="background:#f0fdf4;border-color:#86efac;"><label for="capByPoolChk" style="color:#14532d;cursor:pointer;">🔒 Auto-Cap Target to Assigned Pool<br><span style="font-size:10.5px;font-weight:600;color:var(--m);">Target never exceeds a DM\'s available Pool (fixes RedBus 100 vs 288)</span></label><input type="checkbox" id="capByPoolChk" style="width:20px;height:20px;cursor:pointer;"'+(isCapByPool()?' checked':'')+'></div>';
+      $("targetsModalBody").innerHTML=h; $("targetsModal").style.display="flex";
+    }
+    function saveTargetsFromModal(){
+      var ins=document.querySelectorAll(".dtgt");
+      for(var i=0;i<ins.length;i++){var k=ins[i].getAttribute("data-v");if(k)verticalTargets[k]=Math.max(0,parseInt(ins[i].value,10)||0);}
+      var chk=$("capByPoolChk");
+      verticalTargets.CAP_BY_POOL=(chk && chk.checked)?1:0;
+      saveStore(); closeModal("targetsModal"); renderDashboard(); showToast("✅ Targets saved!");
+    }
+
+    function openDmCardModal(dm){activeCardDm=dm;$("dmCardModal").style.display="flex";renderDmPosterCard();}
+    function navigateDmCard(s){
+      if(curDms.length<=1)return;
+      var ci=curDms.findIndex(function(d){return d.dmName===activeCardDm;});
+      var ni=(ci+s+curDms.length)%curDms.length; activeCardDm=curDms[ni].dmName; renderDmPosterCard();
+    }
+    function renderDmPosterCard(){
+      var allW=isAllWeeks(), regTgt=parseInt(verticalTargets.DEC_NEW_REG,10)||2;
+      var dmObj=buildSummary().find(function(d){return d.dmName===activeCardDm;}); if(!dmObj)return;
+      var ci=curDms.findIndex(function(d){return d.dmName===activeCardDm;});
+
+      $("cardModalTitle").innerText="🖼️ Daily Target Card — "+dmObj.dmName;
+      $("cardIndexCounter").innerText=(ci>-1?ci+1:1)+" / "+Math.max(1,curDms.length);
+      $("pDateTxt").innerText=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+      $("pWeekRibbon").innerText=(allW?"📊 REPORT PERIOD: ":"📅 REPORT PERIOD: ")+getPeriodLabel().toUpperCase();
+      $("pGreeting").innerText=getGreet().toUpperCase()+" — DEAR DM";
+      $("pDmName").innerText=dmObj.dmName;
+
+      var met=true, zero=true, totTgt=0, totAch=0, totPend=0, rowsHtml="", kPref=getKpiPrefix().toUpperCase();
+      for(var b=0;b<verticals.length;b++){
+        var bv=verticals[b], t=getThm(b), st=getStat(dmObj,bv), tg=getEffTgt(bv,st.pool);
+        var pn=Math.max(0,tg-st.achieved), isNoPool=(tg===0 && st.achieved===0);
+        var pc=isNoPool?0:Math.min(100,tg?Math.round(st.achieved/tg*100):100);
+        totTgt+=tg; totAch+=st.achieved; totPend+=pn;
+        if(st.achieved<tg)met=false; if(st.achieved>0)zero=false;
+        var achCls=isNoPool?"ach-na":(st.achieved>=tg?"ach-ok":(st.achieved===0?"ach-z":"ach-mid"));
+        var pndCls=isNoPool?"ach-na":(pn===0?"pend-d":"pend-p");
+        var vIco=bv==="IRCTC"?"🚂 ":(isAmc(bv)?"🛡️ ":(bv.indexOf("RED")>-1?"🚌 ":"📌 "));
+        var vTitle=kPref+bv+(isAmc(bv)?" MAXGAIN":" ACTIVATIONS");
+        rowsHtml+='<div class="pv-card" style="background:'+t.bg1+';border-color:'+t.bd+';border-left:6px solid '+t.h+';"><div class="pv-top"><span class="pv-name" style="color:'+t.h+';">'+vIco+esc(vTitle)+'</span><span class="pv-pool" style="background:'+t.sb+';color:'+t.st+';border-color:'+t.bd+';">Assigned Pool: '+st.pool+'</span></div><div class="pv-nums"><div class="pv-pill" style="background:#fff;border-color:'+t.bd+';"><span>Target</span><strong>'+tg+'</strong></div><div class="pv-pill '+achCls+'"><span>'+(isAmc(bv)?'Completed':'Achieved')+'</span><strong>'+(isNoPool?'—':st.achieved)+'</strong></div><div class="pv-pill '+pndCls+'"><span>Pending</span><strong>'+(isNoPool?'—':pn)+'</strong></div></div><div class="pv-bar-row"><div class="pbar"><div style="width:'+pc+'%;background:'+t.b+';"></div></div><span class="pv-pct" style="color:'+t.h+';">'+(isNoPool?'N/A':pc+'%')+'</span></div></div>';
+      }
+
+      if(allW ? dmObj.newRegTotal>0 : dmObj.newRegSelected>0) zero=false;
+      var rp=Math.max(0,regTgt-dmObj.newRegTotal), rpc=Math.min(100,regTgt?Math.round(dmObj.newRegTotal/regTgt*100):0);
+      totTgt+=regTgt; totAch+=dmObj.newRegTotal; totPend+=rp;
+      rowsHtml+='<div class="pv-card" style="background:'+REG_THM.bg1+';border-color:'+REG_THM.bd+';border-left:6px solid '+REG_THM.h+';"><div class="pv-top"><span class="pv-name" style="color:'+REG_THM.h+';">🆕 DECEMBER NEW REGISTRATIONS</span><span class="pv-pool" style="background:'+REG_THM.sb+';color:'+REG_THM.st+';border-color:'+REG_THM.bd+';">Monthly Target: '+regTgt+'</span></div><div class="pv-nums"><div class="pv-pill" style="background:#fff;border-color:'+REG_THM.bd+';"><span>Target</span><strong>'+regTgt+'</strong></div><div class="pv-pill '+(dmObj.newRegTotal>=regTgt?"ach-ok":(dmObj.newRegTotal===0?"ach-z":"ach-mid"))+'"><span>Achieved</span><strong>'+dmObj.newRegTotal+'</strong></div><div class="pv-pill '+(rp===0?"pend-d":"pend-p")+'"><span>Pending</span><strong>'+rp+'</strong></div></div><div class="pv-bar-row"><div class="pbar"><div style="width:'+rpc+'%;background:'+REG_THM.b+';"></div></div><span class="pv-pct" style="color:'+REG_THM.h+';">'+rpc+'%</span></div></div>';
+      $("pVerticalList").innerHTML=rowsHtml;
+
+      var ovPct=totTgt?Math.round((totAch/totTgt)*100):0;
+      $("phTgt").innerText=totTgt;
+      $("phAch").innerText=totAch; $("phAch").className="ph-val "+(totAch===0?"bad":"ok");
+      $("phPend").innerText=totPend; $("phPend").className="ph-val "+(totPend===0?"ok":"bad");
+      $("phPct").innerText=ovPct+"%";
+      $("pStatusPill").innerHTML=met?'<span class="bok">✅ MET</span>':(zero?'<span class="bzr">🔴 ZERO</span>':'<span class="bpt">🔵 WIP</span>');
+      var nt=($("cardCustomNote").value||"").trim();
+      $("pNoteBox").innerHTML="<strong>📌 Focus Note:</strong> "+esc(nt); $("pNoteBox").style.display=nt?"block":"none";
+
+      var oi=$("dmPosterImgOverlay"); oi.style.display="none"; latestCanvas=null;
+      if(typeof html2canvas!=="undefined")setTimeout(function(){html2canvas($("dmPosterCapture"),{scale:2,useCORS:true,backgroundColor:"#faf8f2"}).then(function(c){latestCanvas=c;oi.src=c.toDataURL("image/png");oi.style.display="block";}).catch(function(){});},120);
+    }
+
+    function copyDmPosterImage(){
+      if(typeof html2canvas==="undefined"){showToast("⏳ Image library loading...");return;}
+      var b=$("copyPosterBtn"), o=b.innerHTML; b.innerHTML="⏳ Copying...";
+      (latestCanvas?Promise.resolve(latestCanvas):html2canvas($("dmPosterCapture"),{scale:2,useCORS:true,backgroundColor:"#faf8f2"})).then(function(c){
+        c.toBlob(function(bl){
+          if(navigator.clipboard&&typeof ClipboardItem!=="undefined")navigator.clipboard.write([new ClipboardItem({"image/png":bl})]).then(function(){b.innerHTML="✅ Copied!";showToast("✅ Copied! WhatsApp lo Ctrl+V paste cheyandi.");setTimeout(function(){b.innerHTML=o;},1500);}).catch(function(){b.innerHTML=o;showToast("ℹ️ Right-click card -> Copy image.");});
+          else{b.innerHTML=o;showToast("ℹ️ Right-click card -> Copy image.");}
+        });
+      });
+    }
+    function downloadDmPosterImage(){
+      if(typeof html2canvas==="undefined"){showToast("⏳ Image library loading...");return;}
+      var b=$("dlPosterBtn"), o=b.innerHTML; b.innerHTML="⏳ Saving...";
+      (latestCanvas?Promise.resolve(latestCanvas):html2canvas($("dmPosterCapture"),{scale:2,useCORS:true,backgroundColor:"#faf8f2"})).then(function(c){
+        var a=document.createElement("a"); a.download=activeCardDm.replace(/\s+/g,"_")+"_Daily_Target_"+getPeriodCode()+"_"+dStrNow()+".png"; a.href=c.toDataURL("image/png"); a.click();
+        showToast("📸 Downloaded card for "+activeCardDm); b.innerHTML=o;
+      });
+    }
+
+    // SPOC MODAL
+    function populateSpocDmDropdown(){
+      var sel=$("spocRegDmSel"), dmMap={};
+      for(var i=0;i<masterRows.length;i++)if(masterRows[i].dmName)dmMap[masterRows[i].dmName]=1;
+      var dms=Object.keys(dmMap).sort();
+      var h='<option value="State Direct">State Direct (AP)</option>';
+      for(var j=0;j<dms.length;j++)h+='<option value="'+esc(dms[j])+'">'+esc(dms[j])+' (District Ref)</option>';
+      sel.innerHTML=h;
+      if(dms.length)sel.value=dms[0];
+    }
+
+    function openSpocModal(){
+      $("spocGlobalSearch").value="";
+      $("spocSearchResults").style.display="none";
+      populateSpocDmDropdown();
+      renderSpocModal();
+      $("spocModal").style.display="flex";
+    }
+
+    function addSpocNewReg(){
+      var dm=$("spocRegDmSel").value||"State Direct";
+      var csc=$("spocRegCsc").value.trim()||"--";
+      var vle=$("spocRegVle").value.trim()||"New VLE Registration";
+      var mob=$("spocRegMob").value.trim()||"--";
+      var wk=getTagWk();
+      var dist="Andhra Pradesh";
+      if(dm!=="State Direct"){
+        for(var i=0;i<masterRows.length;i++){
+          if(masterRows[i].dmName===dm && masterRows[i].district){dist=masterRows[i].district;break;}
+        }
+      }
+      spocNewRegs.push({id:"sr_"+Date.now()+"_"+Math.floor(Math.random()*1000),district:dist,dmName:dm,cscId:csc,vleName:vle,mobile:mob,weekTag:wk,creditedToDm:false});
+      isSyncedReady=true;
+      $("spocRegCsc").value=""; $("spocRegVle").value=""; $("spocRegMob").value="";
+      saveStore(); renderDashboard(); renderSpocModal();
+      showToast("⭐ SPOC New Reg logged in "+wk+"!");
+    }
+
+    function deleteSpocNewReg(regId){
+      var idx=-1;
+      for(var i=0;i<spocNewRegs.length;i++)if(spocNewRegs[i].id===regId){idx=i;break;}
+      if(idx===-1)return;
+      var item=spocNewRegs[idx];
+      if(item.creditedToDm && item.dmName!=="State Direct"){
+        var o=ensureReg(item.dmName);
+        if(o[item.weekTag]>0)o[item.weekTag]--;
+      }
+      spocNewRegs.splice(idx,1);
+      saveStore(); renderDashboard(); renderSpocModal();
+      showToast("🗑️ SPOC New Registration removed.");
+    }
+
+    function renderSpocQuickSearch(){
+      var q=$("spocGlobalSearch").value.trim().toLowerCase(), bx=$("spocSearchResults");
+      if(q.length<2){bx.style.display="none";return;}
+      var ms=[];
+      for(var i=0;i<masterRows.length;i++){
+        var r=masterRows[i];
+        if((r.cscId+" "+r.userId+" "+r.vleName+" "+r.mobile+" "+r.district+" "+r.dmName).toLowerCase().indexOf(q)>-1){ms.push({r:r,i:i});if(ms.length>=15)break;}
+      }
+      if(!ms.length){bx.innerHTML='<div style="padding:10px;font-size:12px;font-weight:700;color:var(--m);text-align:center;">No matching VLE found.</div>';bx.style.display="block";return;}
+      var h="";
+      for(var j=0;j<ms.length;j++){
+        var r=ms[j].r, g=ms[j].i, dn=isDone(r), sp=r.doneBy==="SPOC";
+        h+='<tr><td style="text-align:left;font-weight:800;color:var(--fd);">'+esc(r.vleName)+'</td><td style="font-family:monospace;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;color:#7c4a12;">'+esc(r.userId)+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.dmName)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+(dn?'<span class="bok">'+esc(r.status)+'</span>':'<span class="bzr">Pending</span>')+'</td><td><button class="mbtn" style="background:'+(sp&&dn?'#15803d':'#164e63')+';color:#fff;border-color:#0e3746;" onclick="markSpoc('+g+')">'+(sp&&dn?'✅ Tagged SPOC':'⭐ Mark Done (SPOC)')+'</button></td></tr>';
+      }
+      bx.innerHTML='<table class="ttbl"><tbody>'+h+'</tbody></table>'; bx.style.display="block";
+    }
+    function markSpoc(i){
+      var r=masterRows[i]; if(!r)return;
+      r.status=isAmc(r.service)?"COMPLETED":"ACTIVATED"; r.weekTag=r.weekTag||getTagWk(); r.doneBy="SPOC"; r.newlyMatched=false;
+      isSyncedReady=true;
+      saveStore(); renderDashboard(); renderSpocQuickSearch(); renderSpocModal(); showToast("⭐ Tagged SPOC Only: "+r.vleName);
+    }
+    function revertSpoc(i){if(!masterRows[i])return;masterRows[i].doneBy="DM";saveStore();renderDashboard();renderSpocModal();showToast("↩️ Moved credit to DM");}
+    function getSpocItems(){
+      var allW=isAllWeeks(), res=[];
+      for(var i=0;i<masterRows.length;i++)if(masterRows[i].doneBy==="SPOC"&&isDone(masterRows[i])&&(allW||isWeekSelected(masterRows[i].weekTag)))res.push({r:masterRows[i],i:i});
+      return res.sort(function(a,b){return sortVle(a.r,b.r);});
+    }
+    function renderSpocModal(){
+      var items=getSpocItems(), regItems=getFilteredSpocNewRegs(), cnt={};
+      $("spocWeekBadge").innerText=(isAllWeeks()?"📊 ":"📅 ")+getPeriodLabel();
+      $("spocDateTxt").innerText="Generated on: "+new Date().toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+      for(var i=0;i<items.length;i++){var sv=normSrv(items[i].r.service);cnt[sv]=(cnt[sv]||0)+1;}
+
+      var grandTotal = items.length + regItems.length;
+      var kh='<div class="kcard" style="border-left-color:var(--g);background:var(--gs);"><span class="klbl">Total Direct Conversions</span><span class="kval" style="color:var(--fd);">'+grandTotal+'</span><span class="ksub">Chandra Sekhara Babu</span></div>';
+      for(var j=0;j<verticals.length;j++){var v=verticals[j], t=getThm(j);kh+='<div class="kcard" style="border-left-color:'+t.h+';"><span class="klbl">Direct '+esc(v)+'</span><span class="kval" style="color:'+t.h+';">'+(cnt[v]||0)+'</span><span class="ksub">'+(isAmc(v)?"AMC Completed":"VLEs Activated")+'</span></div>';}
+      kh+='<div class="kcard" style="border-left-color:#164e63;"><span class="klbl">Direct New Regs</span><span class="kval" style="color:#164e63;">'+regItems.length+'</span><span class="ksub">New VLE Registrations</span></div>';
+      $("spocKpiGrid").innerHTML=kh;
+
+      if(!grandTotal){
+        $("spocTableBody").innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--m);font-weight:800;">No SPOC conversions logged for selected period.</td></tr>';
+        return;
+      }
+
+      var rowsHtml = "", sno = 1;
+      for(var a=0;a<items.length;a++){
+        var r=items[a].r;
+        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(r.district)+'</td><td style="text-align:left;">'+esc(r.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(r.cscId)+'</td><td style="font-family:monospace;color:#7c4a12;font-weight:800;">'+esc(r.userId)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+esc(r.lastYear)+'</td><td><span class="wtag">'+esc(r.weekTag||"--")+'</span></td><td><span class="bok">'+esc(r.status)+'</span></td><td class="no-exp"><button class="mbtn" onclick="revertSpoc('+items[a].i+')">↩️ DM</button></td></tr>';
+      }
+      for(var b=0;b<regItems.length;b++){
+        var nr=regItems[b];
+        rowsHtml+='<tr><td>'+(sno++)+'</td><td style="text-align:left;font-weight:800;">'+esc(nr.district)+'</td><td style="text-align:left;">'+esc(nr.dmName)+'</td><td style="font-family:monospace;color:#164e63;font-weight:800;">'+esc(nr.cscId)+'</td><td style="color:var(--m);">NEW</td><td class="vnm">'+esc(nr.vleName)+'</td><td>'+esc(nr.mobile)+'</td><td style="font-weight:900;color:#164e63;">NEW REG</td><td>0</td><td><span class="wtag">'+esc(nr.weekTag)+'</span></td><td><span class="breg">REGISTERED</span></td><td class="no-exp"><button class="mbtn del" onclick="deleteSpocNewReg(\''+jsArg(nr.id)+'\')">🗑️ Del</button></td></tr>';
+      }
+      $("spocTableBody").innerHTML=rowsHtml;
+    }
+
+    function downloadSpocSnapshot(){
+      if(typeof html2canvas==="undefined"){showToast("⏳ Image library loading...");return;}
+      var a=$("spocCaptureArea"), hs=a.querySelectorAll(".no-exp"), b=$("dlSpocImgBtn"), o=b.innerHTML;
+      b.innerHTML="⏳ Capturing..."; for(var i=0;i<hs.length;i++)hs[i].style.display="none";
+      var ts=a.querySelector(".tscroll"); if(ts){ts.style.maxHeight="none";ts.style.overflow="visible";}
+      setTimeout(function(){html2canvas(a,{scale:2,useCORS:true,backgroundColor:"#faf8f2"}).then(function(c){for(var i=0;i<hs.length;i++)hs[i].style.display="";if(ts){ts.style.maxHeight="";ts.style.overflow="";}var l=document.createElement("a");l.download="SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".png";l.href=c.toDataURL("image/png");l.click();b.innerHTML=o;showToast("📸 SPOC PNG downloaded!");});},140);
+    }
+
+    function downloadSpocExcel(){
+      var rows=getSpocItems().map(function(x){return x.r;});
+      var regs=getFilteredSpocNewRegs();
+      for(var i=0;i<regs.length;i++){
+        var nr=regs[i];
+        rows.push({cscId:nr.cscId,userId:"NEW",district:nr.district,vleName:nr.vleName,mobile:nr.mobile,dmName:nr.dmName,service:"NEW REG",lastYear:"0",thisYear:"0",status:"REGISTERED",weekTag:nr.weekTag,doneBy:"SPOC"});
+      }
+      if(!rows.length){showToast("⚠️ No SPOC records!");return;}
+      exportStyledRows(rows,"SPOC_Direct_Work","SPOC_Contribution_"+getPeriodCode()+"_"+dStrNow()+".xlsx");
+    }
+
+    function openVleModal(dm){activeModalDm=dm;$("modalDmTitle").innerText="📋 "+dm+" — Assigned VLEs";$("modalServiceFilter").value="ALL";$("modalStatusFilter").value="ALL";$("modalDoneByFilter").value="ALL";$("modalSearch").value="";renderVleModalTable();$("vleModal").style.display="flex";}
+    function renderVleModalTable(){
+      var sf=$("modalServiceFilter").value, stf=$("modalStatusFilter").value, bf=$("modalDoneByFilter").value, q=$("modalSearch").value.trim().toLowerCase(), arr=[];
+      for(var i=0;i<masterRows.length;i++){
+        var r=masterRows[i]; if(r.dmName!==activeModalDm)continue;
+        if(sf!=="ALL"&&normSrv(r.service)!==sf)continue;
+        var dn=isDone(r); if(stf==="PENDING"&&dn)continue; if(stf==="DONE"&&!dn)continue;
+        if(bf!=="ALL"&&r.doneBy!==bf)continue;
+        if(q&&(r.cscId+" "+r.userId+" "+r.vleName+" "+r.district+" "+r.mobile).toLowerCase().indexOf(q)===-1)continue;
+        arr.push({r:r,i:i});
+      }
+      arr.sort(function(a,b){return sortVle(a.r,b.r);});
+      if(!arr.length){$("modalVleBody").innerHTML='<tr><td colspan="12" style="padding:22px;color:var(--m);font-weight:800;">No matching VLEs.</td></tr>';return;}
+      $("modalVleBody").innerHTML=arr.map(function(x,k){
+        var r=x.r, g=x.i, su=String(r.status||"Pending").trim().toUpperCase(), sc=su==="ACTIVATED"?"sa":(su==="COMPLETED"?"sc":"sp");
+        return'<tr><td>'+(k+1)+'</td><td style="font-family:monospace;font-weight:800;color:#164e63;">'+esc(r.cscId)+'</td><td style="font-family:monospace;font-weight:800;color:#7c4a12;">'+esc(r.userId)+(r.newlyMatched?'<span class="ntag">Today</span>':'')+'</td><td>'+esc(r.district)+'</td><td class="vnm">'+esc(r.vleName)+'</td><td>'+esc(r.mobile)+'</td><td style="font-weight:800;">'+esc(r.service)+'</td><td>'+esc(r.lastYear)+'</td><td>'+esc(r.thisYear)+'</td><td>'+(r.weekTag?'<span class="wtag">'+esc(r.weekTag)+'</span>':'--')+'</td><td><select class="ssel '+sc+'" onchange="updSt('+g+',this.value)"><option value="Pending"'+(su!=="ACTIVATED"&&su!=="COMPLETED"?' selected':'')+'>Pending</option><option value="ACTIVATED"'+(su==="ACTIVATED"?' selected':'')+'>ACTIVATED</option><option value="COMPLETED"'+(su==="COMPLETED"?' selected':'')+'>COMPLETED</option></select></td><td><select class="ssel '+(r.doneBy==="SPOC"?'bs2':'')+'" onchange="updBy('+g+',this.value)"><option value="DM"'+(r.doneBy!=="SPOC"?' selected':'')+'>DM</option><option value="SPOC"'+(r.doneBy==="SPOC"?' selected':'')+'>SPOC</option></select></td></tr>';
+      }).join("");
+    }
+    function updSt(i,v){var r=masterRows[i];if(!r)return;r.status=v;r.newlyMatched=false;r.weekTag=(v==="ACTIVATED"||v==="COMPLETED")?(r.weekTag||getTagWk()):"";saveStore();renderDashboard();renderVleModalTable();showToast("✅ Updated: "+r.vleName);}
+    function updBy(i,v){var r=masterRows[i];if(!r)return;r.doneBy=v;if(v==="SPOC"&&!isDone(r)){r.status=isAmc(r.service)?"COMPLETED":"ACTIVATED";r.weekTag=getTagWk();}saveStore();renderDashboard();renderVleModalTable();showToast(v==="SPOC"?"⭐ Moved to SPOC Report (excluded from DM)":"✅ Credited to DM");}
+
+    function addStyledSheet(wb,name,rows){
+      var ws=wb.addWorksheet(name,{views:[{state:"frozen",ySplit:1}]});
+      var hdr=["CSC ID","USER_ID","District Name","VLE Name","Mobile","DM Name","Service","Last Year","This Year","Status","Week","Done By"];
+      var mw=[18,19,18,28,15,25,13,12,12,15,10,12], ml=hdr.map(function(h,i){return Math.max(h.length+4,mw[i]);});
+      var hr=ws.addRow(hdr); hr.height=28;
+      hr.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1B4332"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};c.border={bottom:{style:"medium",color:{argb:"FFC5A059"}}};});
+      var bd={top:{style:"thin",color:{argb:"FFD5CFBE"}},left:{style:"thin",color:{argb:"FFD5CFBE"}},right:{style:"thin",color:{argb:"FFD5CFBE"}},bottom:{style:"thin",color:{argb:"FFD5CFBE"}}};
+      for(var idx=0;idx<rows.length;idx++){
+        var r=rows[idx], sv=normSrv(r.service), st=String(r.status||"Pending").trim().toUpperCase(), by=normBy(r.doneBy);
+        var vals=[cleanId(r.cscId),String(r.userId||"").trim(),String(r.district||"").trim(),String(r.vleName||"").trim(),cleanId(r.mobile),String(r.dmName||"").trim(),sv,parseInt(r.lastYear,10)||0,parseInt(r.thisYear,10)||0,st,String(r.weekTag||"").trim(),by];
+        var rw=ws.addRow(vals); rw.height=22;
+        var bg=idx%2===0?"FFFAF8F2":"FFF0ECE0", vt=sv==="NEW REG"?{xf:"FFE0F2FE",xt:"FF075985"}:getThm(Math.max(0,verticals.indexOf(sv)));
+        for(var ci=0;ci<vals.length;ci++){var l=String(vals[ci]).length+4;if(l>ml[ci])ml[ci]=Math.min(l,42);}
+        (function(rBg,rSt,rBy,rVt){
+          rw.eachCell({includeEmpty:true},function(c,n){
+            c.border=bd; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:rBg}}; c.font={name:"Calibri",size:11,color:{argb:"FF141A17"}}; c.alignment={vertical:"middle",horizontal:"center"};
+            if(n===1){c.numFmt="@";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF164E63"}};}
+            else if(n===2){c.numFmt="@";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF7C4A12"}};}
+            else if(n===3||n===6){c.alignment={vertical:"middle",horizontal:"left",indent:1};}
+            else if(n===4){c.alignment={vertical:"middle",horizontal:"left",indent:1};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF122D22"}};}
+            else if(n===5){c.numFmt="@";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF141A17"}};}
+            else if(n===7){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:rVt.xf}};c.font={name:"Calibri",size:11,bold:true,color:{argb:rVt.xt}};}
+            else if(n===8||n===9){c.numFmt="0";c.font={name:"Calibri",size:11,bold:true,color:{argb:"FF141A17"}};}
+            else if(n===10){
+              var sFill=rSt==="ACTIVATED"?"FFDCFCE7":(rSt==="COMPLETED"?"FFF7EFE0":(rSt==="REGISTERED"?"FFE0F2FE":"FFFEE2E2"));
+              var sTxt=rSt==="ACTIVATED"?"FF15803D":(rSt==="COMPLETED"?"FF7C4A12":(rSt==="REGISTERED"?"FF075985":"FFB91C1C"));
+              c.fill={type:"pattern",pattern:"solid",fgColor:{argb:sFill}};c.font={name:"Calibri",size:11,bold:true,color:{argb:sTxt}};
+            }
+            else if(n===12&&rBy==="SPOC"){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF164E63"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};}
+          });
+        })(bg,st,by,vt);
+      }
+      ws.columns=ml.map(function(w){return{width:w};}); ws.autoFilter={from:"A1",to:"L1"};
+    }
+    function saveWb(wb,fn){
+      return wb.xlsx.writeBuffer().then(function(buf){
+        var u=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+        var a=document.createElement("a"); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){URL.revokeObjectURL(u);},1000);
+      });
+    }
+    function exportStyledRows(rows,sh,fn){
+      if(typeof ExcelJS==="undefined"){var w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),sh);XLSX.writeFile(w,fn);return;}
+      var wb=new ExcelJS.Workbook(); addStyledSheet(wb,sh,rows); saveWb(wb,fn).then(function(){showToast("📥 Downloaded "+fn);});
+    }
+    function downloadDmExcel(dm){
+      var rows=masterRows.filter(function(r){return r.dmName===dm;}).sort(sortVle);
+      if(rows.length)exportStyledRows(rows,"DM_VLE_List",dm.replace(/\s+/g,"_")+"_Travel_List_"+dStrNow()+".xlsx");
+    }
+    function downloadUpdatedMasterExcel(){
+      if(!masterRows.length){showToast("⚠️ No Master Excel loaded!");return;}
+      var fn="Updated_Master_Travel_Targets_"+dStrNow()+".xlsx";
+      if(typeof ExcelJS==="undefined"){exportStyledRows(masterRows,"Master_Data",fn);return;}
+      showToast("⏳ Generating styled Master Excel...");
+      var wb=new ExcelJS.Workbook(); addStyledSheet(wb,"Master_Data",masterRows);
+
+      var ws2=wb.addWorksheet("Dec_New_Regs",{views:[{state:"frozen",ySplit:1}]});
+      var h2=ws2.addRow(["DM Name","W1","W2","W3","W4","W5","Total Dec New Regs"]); h2.height=28;
+      h2.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1B4332"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};});
+      var dmSet={}; for(var i=0;i<masterRows.length;i++)dmSet[masterRows[i].dmName||"Unassigned"]=1;
+      Object.keys(dmSet).sort().forEach(function(dm){var o=ensureReg(dm);ws2.addRow([dm,o.W1,o.W2,o.W3,o.W4,o.W5,getRegTot(dm)]);});
+      ws2.columns=[{width:30},{width:10},{width:10},{width:10},{width:10},{width:10},{width:20}];
+
+      var wsEa=wb.addWorksheet("Extra_AMC",{views:[{state:"frozen",ySplit:1}]});
+      var hEa=wsEa.addRow(["DM Name","W1","W2","W3","W4","W5","Total Extra AMC"]); hEa.height=28;
+      hEa.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF5B21B6"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};});
+      Object.keys(dmSet).sort().forEach(function(dm){var o=ensureExtraAmc(dm);wsEa.addRow([dm,o.W1,o.W2,o.W3,o.W4,o.W5,getExtraAmcTot(dm)]);});
+      wsEa.columns=[{width:30},{width:10},{width:10},{width:10},{width:10},{width:10},{width:18}];
+
+      var ws4=wb.addWorksheet("SPOC_New_Regs",{views:[{state:"frozen",ySplit:1}]});
+      var h4=ws4.addRow(["ID","District Name","DM (Ref)","CSC ID","VLE Name","Mobile","Week","Credited To DM"]); h4.height=26;
+      h4.eachCell(function(c){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF164E63"}};c.font={name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}};c.alignment={vertical:"middle",horizontal:"center"};});
+      for(var s=0;s<spocNewRegs.length;s++){
+        var nr=spocNewRegs[s];
+        var rr=ws4.addRow([nr.id,nr.district,nr.dmName,nr.cscId,nr.vleName,nr.mobile,nr.weekTag,"NO"]);
+        rr.getCell(4).numFmt="@"; rr.getCell(6).numFmt="@";
+      }
+      ws4.columns=[{width:18},{width:20},{width:26},{width:18},{width:26},{width:15},{width:10},{width:16}];
+
+      var ws3=wb.addWorksheet("Targets_Config"); ws3.addRow(["Vertical","Target"]);
+      for(var v=0;v<verticals.length;v++)ws3.addRow([verticals[v],getDefTgt(verticals[v])]);
+      ws3.addRow(["DEC_NEW_REG",parseInt(verticalTargets.DEC_NEW_REG,10)||2]);
+      ws3.addRow(["CAP_BY_POOL",isCapByPool()?1:0]);
+
+      saveWb(wb,fn).then(function(){showToast("📥 Saved Master + Dec_New_Regs + Extra_AMC + SPOC_New_Regs + Targets!");});
+    }
+
+    function downloadSnapshot(){
+      if(!isSyncedReady || !masterRows.length){showToast("⚠️ Upload Master Excel first!");return;}
+      if(typeof html2canvas==="undefined"){showToast("⏳ Image library loading...");return;}
+      var b=$("dlImgBtn"), o=b.innerHTML, ca=$("captureArea"), mt=$("mainReportTable"), tw=$("mainTableWrap");
+      var sy=window.scrollY, sx=window.scrollX, tScrollTop=tw.scrollTop;
+      b.innerHTML="⏳ Capturing..."; b.disabled=true;
+      tw.scrollTop=0;
+      document.documentElement.classList.add("exp");
+      window.scrollTo(0,0);
+
+      setTimeout(function(){
+        var tightTableW = mt.offsetWidth;
+        var finalW = Math.max(860, tightTableW + 34);
+        ca.style.setProperty("width", finalW + "px", "important");
+        mt.style.setProperty("width", "100%", "important");
+
+        setTimeout(function(){
+          html2canvas(ca,{
+            scale:2, useCORS:true, backgroundColor:"#faf8f2",
+            width:ca.offsetWidth, height:ca.offsetHeight,
+            windowWidth:ca.offsetWidth+20, windowHeight:ca.offsetHeight+20,
+            scrollX:0, scrollY:0
+          }).then(function(c){
+            ca.style.removeProperty("width");
+            mt.style.removeProperty("width");
+            document.documentElement.classList.remove("exp");
+            tw.scrollTop=tScrollTop;
+            window.scrollTo(sx,sy);
+
+            var a=document.createElement("a");
+            a.download="Morning_Review_"+getPeriodCode()+(singleDm?"_"+singleDm.replace(/\s+/g,"_"):"")+"_"+dStrNow()+".png";
+            a.href=c.toDataURL("image/png"); a.click();
+            b.innerHTML=o; b.disabled=false; showToast("📸 Tight Compact Snapshot downloaded!");
+          }).catch(function(){
+            ca.style.removeProperty("width"); mt.style.removeProperty("width");
+            document.documentElement.classList.remove("exp"); tw.scrollTop=tScrollTop; window.scrollTo(sx,sy);
+            b.innerHTML=o; b.disabled=false;
+          });
+        },120);
+      },120);
+    }
+
+    function resetFilters(){$("perfFilter").value="ALL";$("dmSearch").value="";singleDm=null;updateChip();renderDashboard();}
+    function clearSavedData(){
+      if(!confirm("Saved data (Master, SPOC tags & New Regs) clear cheyyala?"))return;
+      masterRows=[]; decNewRegsMap={}; extraAmcMap={}; spocNewRegs=[]; singleDm=null; isSyncedReady=false;
+      idbDel();
+      try{
+        localStorage.removeItem(SK_M); localStorage.removeItem(SK_R); localStorage.removeItem(SK_EA);
+        localStorage.removeItem(SK_SN); localStorage.removeItem(SK_I); localStorage.removeItem(SK_S);
+        localStorage.removeItem(SK_W); localStorage.removeItem(SK_WKS);
+      }catch(e){}
+      $("dailyUploadLbl").classList.remove("pulse");
+      $("lastSyncInfo").innerText="Status: Awaiting Master Excel Upload"; $("matchBanner").style.display="none";
+      updateChip(); refreshVerticals(); renderDashboard(); showToast("🗑️ Data cleared.");
+    }
+    function toggleFullScreen(){if(!document.fullscreenElement){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}else if(document.exitFullscreen)document.exitFullscreen();}
+    document.addEventListener("fullscreenchange",function(){var b=$("fsBtn");if(!b)return;b.innerHTML=document.fullscreenElement?"✖ Exit Full Screen":"⛶ Full Screen";});
+    function showToast(m){var t=$("toast");t.innerText=m;t.style.display="block";setTimeout(function(){t.style.display="none";},2600);}
+
+    (function init(){
+      try{
+        $("greetingSub").innerText=getGreet()+"! Employee-Wise HO Travel Target vs. Achievement Review";
+        $("reportDateText").innerText="Generated on: "+new Date().toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+        loadStoreAsync().then(function(found){
+          refreshVerticals();
+          syncWeekControls();
+          renderDashboard();
+          if(found) showToast("💾 Previous report restored automatically!");
+        });
+      }catch(e){var b=$("matchBanner");b.style.display="block";b.innerText="⚠️ Error: "+e.message;}
+    })();
+  </script>
+</body>
+</html>
